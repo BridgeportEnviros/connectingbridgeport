@@ -50,7 +50,7 @@ Open `…/index.html?inperson=1`. This adds a **Collected by** field, which the 
 
 ## Languages
 
-`strings.js` holds every line of text. Spanish and Chinese are **drafts** and stay hidden until approved:
+`strings.js` holds every line of text. Spanish and Chinese are **drafts**. On the test page, `SHOW_DRAFT_LANGS = true` lists them in the language menu with a "draft translation" note. On the live page, set it to `false` so only approved languages appear:
 
 1. Send a reviewer `…/index.html?lang=es&preview=1` (or `lang=zh`).
 2. They mark changes, and you edit `strings.js`.
