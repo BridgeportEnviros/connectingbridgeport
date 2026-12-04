@@ -48,13 +48,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lang::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--forest);border-bottom:2px solid var(--forest);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 h1{margin:0 0 14px;font:800 clamp(32px,5.4vw,50px)/1.08 var(--display);color:var(--forest);text-wrap:balance}
-.lede{margin:0 0 22px;font-size:19px;line-height:1.5}
+.lede,.what{font-size:18px;line-height:1.55}
+.lede{margin:0 0 14px}
 .draft{margin:-8px 0 18px;font-size:13px;color:var(--ink-2)}
 .what{margin:0 0 22px}
-.callout{border-left:8px solid var(--forest);padding:2px 0 2px 18px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
-.callout b{font:800 clamp(40px,7vw,56px)/1 var(--display);color:var(--forest);grid-row:span 2}
-.callout span{font-size:16px;line-height:1.4}
-.callout small{font-size:12px;color:var(--ink-2)}
+.callout{border-left:8px solid var(--forest);padding:2px 0 2px 18px;display:grid;gap:6px;justify-items:start}
+.callout h2{margin:0;font:800 clamp(20px,3vw,24px)/1.2 var(--display);color:var(--forest)}
+.callout p{margin:0 0 6px;font-size:16px;line-height:1.5}
 @media(max-width:480px){.brand span{display:none}}
 </style>
 <div class="kiosk-bar" id="kioskBar" hidden data-t="kiosk_banner"></div>
@@ -66,11 +66,15 @@ h1{margin:0 0 14px;font:800 clamp(32px,5.4vw,50px)/1.08 var(--display);color:var
       <div class="brand"><img src="assets/be-square-logo.png" alt="" width="56" height="56"><span>Bridgeport Environmentalists</span></div>
       <label class="lang" id="langWrap"><span class="sr" data-t="lang_label">Language</span><select id="langSel"></select></label>
     </div>
-    <h1 data-t="title">Add your name to safer streets in Bridgeport</h1>
+    <h1 data-t="title">Sign to support safe streets in Bridgeport</h1>
     <p class="draft" id="draftNote" hidden></p>
     <p class="lede"><span data-t="lede_a"></span><a id="proposalLink" href="#" data-t="lede_link"></a><span data-t="lede_b"></span></p>
     <p class="what" data-t="what_body"></p>
-    <div class="callout"><b data-t="stat_fig">73</b><span data-t="stat_text"></span><small data-t="stat_src"></small></div>
+    <div class="callout">
+      <h2 data-t="neighbor">Signing as a neighbor?</h2>
+      <p data-t="neighbor_body"></p>
+      <a class="btn sec2" id="neighborLink" href="#" data-t="neighbor_link">Take CDOT's survey</a>
+    </div>
   </section>
 
 <style>
@@ -138,7 +142,6 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 .btn.sec2:hover{background:var(--mint)}
 .btn.big{font-size:18px;min-height:58px;width:100%}
 .msg{margin:0;color:var(--worse);font-weight:700}
-.neighbor{margin:2px 0 0;font-size:14px;text-align:center}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 </style>
   <section class="card sec" id="signCard">
@@ -160,13 +163,11 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
           <label class="box"><input type="checkbox" id="okQuote"><span data-t="c_quote"></span></label>
           <label class="box"><input type="checkbox" id="okLogo"><span data-t="c_logo"></span></label>
         </fieldset>
-        <label class="box"><input type="checkbox" id="updates" checked><span data-t="updates"></span></label>
         <label class="box panel auth" id="authWrap"><input type="checkbox" id="authorized"><span data-t="authorized"></span></label>
         <div class="hp" aria-hidden="true"><label>Leave blank<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
         <p class="privacy" data-t="privacy"></p>
         <p class="msg" id="msg" role="alert" hidden></p>
         <button class="btn big" type="submit" id="submit" data-t="submit">Add our name</button>
-        <p class="neighbor"><span data-t="neighbor"></span> <a id="neighborLink" href="#" data-t="neighbor_link"></a></p>
       </form>
     </div>
 
@@ -335,7 +336,7 @@ $("form").addEventListener("submit", async e => {
     id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)),
     org: val("org"), name: val("name"), role: val("role"), email: val("email"),
     quote: val("quote"), okQuote: $("okQuote").checked, okLogo: $("okLogo").checked,
-    updates: $("updates").checked, authorized: true, lang,
+    updates: false, authorized: true, lang,
     volunteer: inPerson ? val("volunteer") : "", hp: $("hp").value, elapsed: Date.now() - startedAt
   };
   if (inPerson) store.set("be-signon-volunteer", data.volunteer);
@@ -403,7 +404,7 @@ function drawQR(box, url){
   qrLib.then(go);
 }
 $("another").onclick = () => {
-  $("form").reset(); $("updates").checked = true; $("volunteer").value = store.get("be-signon-volunteer") || "";
+  $("form").reset(); $("volunteer").value = store.get("be-signon-volunteer") || "";
   countWords(); startedAt = Date.now(); $("thanksView").hidden = true; $("formView").hidden = false;
   $("signCard").scrollIntoView({behavior:"smooth"}); $("org").focus({preventScroll:true});
 };
