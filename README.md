@@ -1,0 +1,69 @@
+# Connecting Bridgeport sign-on letter
+
+A public sign-on page for Bridgeport businesses and organizations backing CDOT's Connecting Bridgeport proposal, with a Google Sheet behind it where BE leaders review signers.
+
+```
+signon/test/         the page (test copy, sample data until SCRIPT_URL is set)
+  strings.js        all page text: English, plus Spanish and Chinese drafts
+  assets/           BE square logo, meadow strip
+apps-script/        Code.gs + LogoSidebar.html, pasted into the Google Sheet
+```
+
+## Setup (about 20 minutes)
+
+### 1. The Google Sheet
+1. Create a Google Sheet named **BE sign-on letter**, owned by the BE account that should keep the data. Share it only with BE leaders.
+2. **Extensions → Apps Script.** Replace `Code.gs` with `apps-script/Code.gs`. Add an HTML file named `LogoSidebar` and paste `apps-script/LogoSidebar.html` into it. Save.
+3. Back in the Sheet, reload the page. In the new **Sign-on letter** menu, choose **Set up / repair sheet** and approve the permissions.
+4. Optional: to get an email for each new signer, go to **Project Settings → Script properties** and add `NOTIFY_EMAIL` = `you@example.com, lead@example.com`.
+
+### 2. Publish the backend
+1. In Apps Script, **Deploy → New deployment → Web app**.
+2. Set **Execute as: Me** and **Who has access: Anyone**. Signers don't need a Google account.
+3. Copy the URL that ends in `/exec`.
+4. After any later change to `Code.gs`: **Deploy → Manage deployments → edit → Version: New version**. Editing the existing deployment keeps the same URL.
+
+### 3. The page
+1. In `index.html`, find `SCRIPT_URL = ""` near the bottom and paste the `/exec` URL between the quotes.
+2. Push the folder to a GitHub repo, then turn on **Settings → Pages** (branch `main`, root). The page goes live at `https://<user>.github.io/<repo>/`.
+3. Test it: submit once from your phone and check that a row appears. Then mark the row **Exclude** so it doesn't count.
+
+With `SCRIPT_URL` empty, the page runs in preview mode with clearly labelled sample signers and saves nothing.
+
+## Reviewing signers (the Sheet is the review page)
+
+- Each submission is one row. **Orange rows** have consented to a quote or logo that nobody has reviewed yet.
+- **Show quote** / **Show logo**: tick these to feature a signer. The page only shows a quote or logo when the signer consented **and** a leader ticked the box. Light edits to the Quote cell are fine; trim long quotes there.
+- **Exclude**: tick for spam, duplicates or tests. Excluded rows drop out of the public count.
+- **Logo URL**: add a logo with **Sign-on letter → Upload logo for selected row…** It saves the image to Drive (folder *BE sign-on logos*), shares it view-only, fills the URL, and can tick Show logo. Any `https://` image URL also works if you paste it in.
+- **Corridor**: empty for now. Later, Claude can look up each signer's address and fill this in.
+- Changes reach the page within about a minute. **Sign-on letter → Refresh public page now** pushes them right away.
+
+The signer count, logo strip and quote carousel stay hidden until **8** signers (`SHOW_AFTER` in `index.html`). For the open house and the Dec 31 letter, filter out Exclude and copy the Organization column.
+
+### Importing logos with Claude
+Ask Claude to find each consenting signer's logo, upload it to the *BE sign-on logos* Drive folder shared view-only, and put `https://drive.google.com/thumbnail?id=<FILE_ID>&sz=w400` in that row's Logo URL. Square or wide PNGs on white or transparent backgrounds look best in the 64px tiles.
+
+## In-person sign-ups (iPad)
+
+Open `…/index.html?inperson=1`. This adds a **Collected by** field, which the device remembers. The thank-you screen then shows a **QR code to CDOT's survey** that the owner can scan with their own phone, and a **Sign up another business** button that clears the form. Add it to the iPad home screen for door-to-door rounds.
+
+## Languages
+
+`strings.js` holds every line of text. Spanish and Chinese are **drafts** and stay hidden until approved:
+
+1. Send a reviewer `…/index.html?lang=es&preview=1` (or `lang=zh`).
+2. They mark changes, and you edit `strings.js`.
+3. Set `approved: true` for that language. Its toggle then appears for everyone.
+
+The Chinese text is Traditional, to match CDOT's flyers. Lines marked `/* CDOT official */` come from CDOT's own Chinese materials. Everything else is new wording and needs a fluent check, per BE's rule.
+
+## Dates the page handles on its own (Chicago time)
+- Through 7:30 pm Dec 10: the thank-you screen shows the open house card (Google Calendar, Apple/Outlook .ics, RSVP). On Dec 10 it says "Tonight."
+- Through Dec 31: the survey card. If the signer said they haven't taken the survey, it comes first.
+- To test, add `?preview=1&thanks=not_yet&now=202612101700` (YYYYMMDDhhmm).
+
+## Things to check before launch
+- `HUB_URL` points to `https://www.chicago.gov/bridgeport2027`. Confirm it opens CDOT's page.
+- The letter is addressed to Ald. Nicole Lee, 11th Ward. If you also want other alderpersons whose wards include parts of Bridgeport, edit `letter_to`.
+- Get BE and your partner orgs to sign first so the page passes 8 before you post it.

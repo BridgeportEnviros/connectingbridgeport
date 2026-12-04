@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign on: safer streets for Bridgeport</title>
+<meta name="description" content="Bridgeport businesses and organizations: sign on in support of CDOT's Connecting Bridgeport street safety proposal.">
+<meta property="og:title" content="Sign on: safer streets for Bridgeport">
+<meta property="og:description" content="Add your business or organization to a letter supporting CDOT's Connecting Bridgeport proposal.">
+<meta property="og:image" content="assets/be-square-logo-512.png">
+<link rel="icon" href="assets/be-square-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* VOICE: a neighbor asking a neighbor to sign; warm, short, factual.
+   IDEA: a petition clipboard on a shop counter, with the meadow at its foot.
+   PICTURE: the form itself, high on the page; signer logos and quotes once 8 have signed.
+   COLOUR and TYPE: BE tokens: forest headings, deep buttons, mint bands; Montserrat 800 + Arial.
+   LAYOUT: one column on phones (form second); two columns from 900px, form on the right. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f170b);--mint:light-dark(#f3ffeb,#18260f);--meadow:light-dark(#ccf6a8,#2c4a1b);--panel:light-dark(#ffffff,#16210f);
+--ink:light-dark(#212121,#eef3ea);--ink-2:light-dark(#55634d,#a9b8a0);--forest:light-dark(#274e13,#9fd67a);--deep:light-dark(#1b370d,#c3f09d);
+--on-deep:light-dark(#ffffff,#0f170b);--rule:light-dark(#c9d3c3,#2f3f26);--worse:light-dark(#a34700,#ffa860);--worse-soft:light-dark(#fff1e3,#3a2410);
+--display:Montserrat,"Arial Black",Arial,sans-serif;--body:Arial,"Helvetica Neue",Helvetica,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:lang(zh){--display:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
+a{color:var(--forest)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{background:var(--mint);border-bottom:1px solid var(--rule);padding:clamp(20px,4vw,40px) max(5vw,16px)}
+.mast-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;gap:8px 20px;align-items:start}
+.mast-logo{width:64px;height:64px;display:block;grid-row:span 3}
+.eyebrow{margin:0;font-weight:700;font-size:13px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+:lang(zh) .eyebrow{letter-spacing:0}
+h1{margin:0;font:800 clamp(30px,4.4vw,46px)/1.08 var(--display);color:var(--forest);text-wrap:balance;max-width:20ch}
+.lede{margin:4px 0 0;max-width:60ch;font-size:17px}
+.mast-in>h1,.mast-in>.lede{grid-column:2/4}
+.langs{grid-column:3;grid-row:1;justify-self:end;display:flex;gap:2px;padding:2px;background:var(--bg);border:1px solid var(--ink-2);border-radius:4px}
+.langs button{border:0;background:transparent;padding:8px 12px;min-height:40px;border-radius:3px;font-weight:700;font-size:14px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--deep);color:var(--on-deep)}
+.kiosk-bar{background:var(--deep);color:var(--on-deep);text-align:center;font-weight:700;font-size:14px;padding:8px 16px;letter-spacing:.04em}
+@media(max-width:640px){.mast-in{grid-template-columns:auto 1fr}.mast-logo{width:48px;height:48px;grid-row:auto}.langs{grid-column:1/-1;grid-row:auto;justify-self:start;order:-1}h1,.lede{grid-column:1/-1}}
+</style>
+<div class="kiosk-bar" id="kioskBar" hidden data-t="kiosk_banner"></div>
+<header class="mast">
+  <div class="mast-in">
+    <img class="mast-logo" src="assets/be-square-logo.png" alt="Bridgeport Environmentalists logo" width="64" height="64">
+    <p class="eyebrow" data-t="eyebrow">Sign-on letter · Bridgeport Environmentalists</p>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+    <h1 data-t="title">Add your name to safer streets in Bridgeport</h1>
+    <p class="lede" data-t="lede">CDOT has proposed a network of street safety upgrades for Bridgeport. Sign on as a business or organization to tell CDOT and our alderperson you support it.</p>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 48px;display:grid;gap:32px;grid-template-areas:"proof" "form" "about" "quotes"}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"proof form" "about form" "quotes form";grid-template-rows:auto auto 1fr;column-gap:56px}}
+.proof{grid-area:proof}.about{grid-area:about}.card{grid-area:form}.quotes{grid-area:quotes}
+.count{margin:0 0 12px;font:800 22px/1.2 var(--display);color:var(--forest)}
+.logos{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.logos li{width:64px;height:64px;background:#fff;border:1px solid var(--rule);border-radius:4px;display:grid;place-items:center;overflow:hidden}
+.logos img{max-width:56px;max-height:56px;display:block}
+.sample{margin:10px 0 0;font-size:12px;color:var(--ink-2)}
+.about h2,.quotes h2{margin:0 0 8px;font:700 22px/28px var(--body);color:var(--forest)}
+.about p{margin:0 0 16px;max-width:60ch}
+.band{background:var(--deep);color:var(--on-deep);border-radius:8px;padding:20px 24px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;margin:0 0 8px}
+.band b{font:800 48px/1 var(--display);grid-row:span 2}
+.band span{font-size:16px;line-height:22px}
+.src{margin:0 0 16px!important;font-size:12px;color:var(--ink-2)}
+.go{font-weight:700}
+</style>
+<main class="wrap">
+  <section class="proof" id="proof" hidden aria-live="polite">
+    <p class="count" id="count"></p>
+    <ul class="logos" id="logos"></ul>
+    <p class="sample" id="sampleNote" hidden data-t="sample"></p>
+  </section>
+
+  <section class="about">
+    <h2 data-t="what_head">What CDOT is proposing</h2>
+    <p data-t="what_body"></p>
+    <div class="band"><b data-t="stat_fig">73</b><span data-t="stat_text"></span></div>
+    <p class="src" data-t="stat_src"></p>
+    <p><a class="go" id="proposalLink" href="#" data-t="proposal_link">See CDOT's full proposal</a> →</p>
+  </section>
+
+<style>
+.card{background:var(--mint);border:1px solid var(--rule);border-radius:8px;padding:clamp(20px,3vw,32px);align-self:start;scroll-margin-top:16px}
+.card h2{margin:0 0 12px;font:800 26px/1.15 var(--display);color:var(--forest)}
+details.letter{background:var(--panel);border:1px solid var(--rule);border-radius:4px;margin:0 0 20px}
+details.letter summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--forest);min-height:44px}
+.letter-body{padding:0 16px 8px;font-size:15px;line-height:1.55}
+.letter-body p{margin:0 0 12px}
+form{display:grid;gap:16px}
+.row2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label.f,fieldset{display:grid;gap:6px;margin:0;padding:0;border:0}
+.lab,legend{font-weight:700;font-size:15px;padding:0}
+.opt{font-weight:400;color:var(--ink-2);font-size:13px}
+input[type=text],input[type=email],textarea{width:100%;font-size:16px;padding:11px 12px;min-height:46px;background:var(--panel);border:1px solid var(--ink-2);border-radius:4px}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+.bad{border-color:var(--worse)!important;box-shadow:0 0 0 1px var(--worse)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0}
+.chips span{display:block;padding:10px 14px;min-height:44px;border:1px solid var(--ink-2);border-radius:4px;background:var(--panel);cursor:pointer;font-size:15px}
+.chips input:checked+span{background:var(--deep);color:var(--on-deep);border-color:var(--deep)}
+.chips input:focus-visible+span{outline:2px solid var(--deep);outline-offset:2px}
+.chips.bad span{border-color:var(--worse)}
+.hint{margin:0;font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wc{font-variant-numeric:tabular-nums;white-space:nowrap}.wc.over{color:var(--worse);font-weight:700}
+.box{display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer}
+.box input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--deep)}
+.feature{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px 16px;display:grid;gap:12px}
+.feature legend{float:left;width:100%;margin-bottom:2px}
+.auth{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px 16px;font-weight:700}
+.auth.bad{border-color:var(--worse)}
+.privacy{margin:0;font-size:13px;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:4px;border:1px solid var(--deep);background:var(--deep);color:var(--on-deep);font:400 15px/20px var(--body);text-transform:uppercase;letter-spacing:.02em;cursor:pointer;text-decoration:none;text-align:center}
+:lang(zh) .btn{text-transform:none;letter-spacing:0}
+.btn:hover{filter:brightness(1.15)}.btn[disabled]{opacity:.6;cursor:wait}
+.btn.sec{background:var(--panel);color:var(--ink);border-color:var(--ink-2)}
+.btn.big{font-size:17px;min-height:56px;width:100%}
+.msg{margin:0;color:var(--worse);font-weight:700}
+.neighbor{margin:4px 0 0;font-size:14px;text-align:center}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+</style>
+  <section class="card" id="card">
+    <div id="formView">
+      <h2 data-t="form_head">Sign on for your organization</h2>
+      <details class="letter">
+        <summary data-t="letter_toggle">Read the letter</summary>
+        <div class="letter-body" id="letterBody"></div>
+      </details>
+      <form id="form" novalidate>
+        <label class="f" hidden id="volWrap"><span class="lab" data-t="f_volunteer"></span><input type="text" id="volunteer" autocomplete="name" maxlength="80"></label>
+        <label class="f"><span class="lab" data-t="f_org"></span><input type="text" id="org" autocomplete="organization" maxlength="140" required></label>
+        <fieldset id="typeSet"><legend data-t="f_type"></legend>
+          <div class="chips" id="typeChips">
+            <label><input type="radio" name="type" value="Business"><span data-t="t_business"></span></label>
+            <label><input type="radio" name="type" value="Community organization"><span data-t="t_community"></span></label>
+            <label><input type="radio" name="type" value="School, faith group or institution"><span data-t="t_institution"></span></label>
+            <label><input type="radio" name="type" value="Other"><span data-t="t_other"></span></label>
+          </div>
+        </fieldset>
+        <div class="row2">
+          <label class="f"><span class="lab" data-t="f_name"></span><input type="text" id="name" autocomplete="name" maxlength="100" required></label>
+          <label class="f"><span class="lab" data-t="f_role"></span><input type="text" id="role" autocomplete="organization-title" maxlength="100" data-ph="f_role_ph" required></label>
+        </div>
+        <label class="f"><span class="lab" data-t="f_email"></span><input type="email" id="email" autocomplete="email" inputmode="email" maxlength="160" required></label>
+        <label class="f"><span class="lab"><span data-t="f_web"></span> <span class="opt" data-t="optional"></span></span><input type="text" id="web" autocomplete="url" maxlength="200" data-ph="f_web_ph"></label>
+        <label class="f"><span class="lab"><span data-t="f_quote"></span> <span class="opt" data-t="optional"></span></span>
+          <textarea id="quote" maxlength="1500" rows="4"></textarea>
+          <span class="hint"><span data-t="f_quote_hint"></span><span class="wc" id="wc" aria-live="polite"></span></span>
+        </label>
+        <fieldset class="feature"><legend data-t="feature_head"></legend>
+          <label class="box"><input type="checkbox" id="okQuote"><span data-t="c_quote"></span></label>
+          <label class="box"><input type="checkbox" id="okLogo"><span data-t="c_logo"></span></label>
+        </fieldset>
+        <fieldset><legend><span data-t="survey_q"></span> <span class="opt" data-t="optional"></span></legend>
+          <div class="chips">
+            <label><input type="radio" name="survey" value="yes"><span data-t="yes"></span></label>
+            <label><input type="radio" name="survey" value="not_yet"><span data-t="not_yet"></span></label>
+          </div>
+        </fieldset>
+        <label class="box"><input type="checkbox" id="updates" checked><span data-t="updates"></span></label>
+        <label class="box auth" id="authWrap"><input type="checkbox" id="authorized"><span data-t="authorized"></span></label>
+        <div class="hp" aria-hidden="true"><label>Leave blank<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
+        <p class="privacy" data-t="privacy"></p>
+        <p class="msg" id="msg" role="alert" hidden></p>
+        <button class="btn big" type="submit" id="submit" data-t="submit">Add our name</button>
+        <p class="neighbor"><span data-t="neighbor"></span> <a id="neighborLink" href="#" data-t="neighbor_link"></a></p>
+      </form>
+    </div>
+
+<style>
+.thanks h2{font-size:30px}
+.thanks>p{margin:0 0 20px}
+.step{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:18px 20px;margin:0 0 14px}
+.step.lead{border:2px solid var(--deep)}
+.step h3{margin:0 0 6px;font:700 19px/1.3 var(--body);color:var(--forest)}
+.step p{margin:0 0 12px}
+.step .when{font:800 18px/1.3 var(--display);color:var(--ink);margin:0 0 2px}
+.step .note{font-size:13px;color:var(--ink-2)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.qr{display:flex;gap:16px;align-items:center;margin-top:14px}
+.qr div{width:132px;height:132px;background:#fff;padding:6px;border-radius:4px;flex:none}
+.qr svg{width:100%;height:100%;display:block}
+.qr span{font-weight:700;color:var(--forest)}
+.copied{font-size:14px;color:var(--forest);font-weight:700;align-self:center}
+</style>
+    <div id="thanksView" class="thanks" hidden tabindex="-1">
+      <h2 id="thanksHead"></h2>
+      <p data-t="thanks_body"></p>
+      <div id="steps"></div>
+      <button class="btn big" type="button" id="another" hidden data-t="another"></button>
+    </div>
+  </section>
+
+<style>
+.quotes{align-self:start}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:8px;background:var(--mint);border:1px solid var(--rule)}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;padding:24px 28px;margin:0}
+.slide blockquote{margin:0 0 12px;font:700 19px/1.45 var(--body);color:var(--ink)}
+.slide blockquote::before{content:"“";font:800 40px/0 var(--display);color:var(--forest);vertical-align:-14px;margin-right:4px}
+.slide figcaption{font-size:14px;color:var(--ink-2);font-weight:700}
+.qnav{display:flex;gap:8px;margin-top:10px;align-items:center}
+.qnav button{min-width:44px;min-height:44px;border:1px solid var(--ink-2);background:var(--panel);border-radius:4px;cursor:pointer;font-size:18px}
+.qnav span{font-size:13px;color:var(--ink-2);margin-left:4px;font-variant-numeric:tabular-nums}
+</style>
+  <section class="quotes" id="quotes" hidden aria-roledescription="carousel">
+    <h2 data-t="quotes_head">Why they signed</h2>
+    <div class="track" id="track" tabindex="0" aria-live="off"></div>
+    <div class="qnav"><button type="button" id="qPrev" data-al="prev">‹</button><button type="button" id="qNext" data-al="next">›</button><span id="qPos"></span></div>
+  </section>
+</main>
+
+<style>
+.foot{position:relative;background:var(--meadow)}
+.foot-text{background:var(--mint);border-top:1px solid var(--rule);padding:20px max(5vw,16px);font-size:12px;line-height:16px;color:var(--ink-2)}
+.foot-text p{max-width:1180px;margin:0 auto 4px}
+.meadow{display:block;width:100%;height:auto}
+</style>
+<footer class="foot">
+  <div class="foot-text"><p data-t="foot_1"></p><p data-t="foot_2"></p></div>
+  <img class="meadow" src="assets/be-meadow-bottom.jpg" alt="" aria-hidden="true" width="1600" height="383">
+</footer>
+
+<script src="strings.js"></script>
+<script>
+{
+/* ===== Settings: edit these ===== */
+const SCRIPT_URL = "";            // Apps Script web app URL (ends in /exec). Empty = preview with sample data.
+const SHOW_AFTER = 8;             // show count, logos and quotes once this many have signed
+const HUB_URL = "https://www.chicago.gov/bridgeport2027"; // CDOT proposal, survey and RSVP
+const EVENT = {title:"CDOT Connecting Bridgeport open house", startUTC:"20261211T000000Z", endUTC:"20261211T013000Z",
+  local:"20261210T180000/20261210T193000", endStamp:"202612101930", day:"20261210",
+  place:"McGuane Park Fieldhouse, 2901 S Poplar Ave, Chicago, IL 60608"};
+const SURVEY_LAST_DAY = "20261231";
+/* ================================= */
+
+const S = window.SIGNON_STRINGS, q = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+const preview = q.has("preview") || location.hash === "#preview";
+const inPerson = q.has("inperson");
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const langs = Object.keys(S).filter(k => S[k].approved || preview);
+let lang = [q.get("lang"), store.get("be-signon-lang"), (navigator.language||"").slice(0,2)].find(l => l && langs.includes(l)) || "en";
+let summary = null, sampleMode = false, sentOrg = "", startedAt = Date.now();
+const T = (k, vars) => { let s = (S[lang][k] ?? S.en[k] ?? ""); for (const v in (vars||{})) s = s.split("{"+v+"}").join(vars[v]); return s; };
+
+function chicagoNow(){
+  const o = q.get("now"); if (preview && /^\d{12}$/.test(o||"")) return o;
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return p.year+p.month+p.day+p.hour+p.minute;
+}
+
+function applyLang(){
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : lang;
+  document.title = T("page_title");
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = T(el.dataset.t));
+  document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = T(el.dataset.ph));
+  document.querySelectorAll("[data-al]").forEach(el => el.setAttribute("aria-label", T(el.dataset.al)));
+  const lb = $("letterBody"); lb.textContent = "";
+  [T("letter_to"), ...S[lang].letter, T("letter_sign")].forEach((t,i,a) => { const p = document.createElement("p"); p.textContent = t; if (i===0||i===a.length-1) p.style.fontWeight = "700"; lb.appendChild(p); });
+  $("langs").innerHTML = "";
+  if (langs.length > 1) langs.forEach(l => { const b = document.createElement("button"); b.type = "button"; b.textContent = S[l].lang_name; b.setAttribute("aria-pressed", l===lang); b.lang = l==="zh"?"zh-Hant":l; b.onclick = () => { lang = l; store.set("be-signon-lang", l); applyLang(); }; $("langs").appendChild(b); });
+  $("langs").hidden = langs.length < 2;
+  countWords(); renderProof(); if (!$("thanksView").hidden) renderThanks();
+}
+
+/* ---- social proof ---- */
+function renderProof(){
+  if (!summary) return;
+  const n = summary.count || 0, show = n >= SHOW_AFTER;
+  $("proof").hidden = !show;
+  $("sampleNote").hidden = !sampleMode;
+  if (!show) { $("quotes").hidden = true; return; }
+  $("count").textContent = n === 1 ? T("count_one") : T("count", {n: n.toLocaleString(lang === "zh" ? "zh-Hant" : lang)});
+  const ul = $("logos"); ul.textContent = "";
+  (summary.logos||[]).filter(l => /^(https:|data:image\/svg)/.test(l.logo||"")).slice(0,40).forEach(l => {
+    const li = document.createElement("li"), img = document.createElement("img");
+    img.src = l.logo; img.alt = l.name; img.title = l.name; img.loading = "lazy"; img.onerror = () => li.remove();
+    li.appendChild(img); ul.appendChild(li);
+  });
+  renderQuotes();
+}
+let qi = 0, qTimer = null;
+function renderQuotes(){
+  const list = summary.quotes || [], tr = $("track");
+  $("quotes").hidden = !list.length; if (!list.length) return;
+  tr.textContent = "";
+  list.forEach((x,i) => {
+    const f = document.createElement("figure"), b = document.createElement("blockquote"), c = document.createElement("figcaption");
+    f.className = "slide"; f.setAttribute("aria-roledescription","slide"); f.setAttribute("aria-label", (i+1)+" / "+list.length);
+    b.textContent = x.quote; c.textContent = "— " + x.name; f.append(b,c); tr.appendChild(f);
+  });
+  $("qPrev").hidden = $("qNext").hidden = list.length < 2; posLabel();
+}
+function goQuote(i){ const sl = $("track").children; if (!sl.length) return; qi = (i + sl.length) % sl.length; $("track").scrollTo({left: sl[qi].offsetLeft - $("track").offsetLeft, behavior:"smooth"}); posLabel(); }
+function posLabel(){ const n = $("track").children.length; $("qPos").textContent = n > 1 ? (qi+1)+" / "+n : ""; }
+$("qPrev").onclick = () => goQuote(qi-1); $("qNext").onclick = () => goQuote(qi+1);
+$("track").addEventListener("keydown", e => { if (e.key==="ArrowRight") goQuote(qi+1); if (e.key==="ArrowLeft") goQuote(qi-1); });
+$("track").addEventListener("scroll", () => { const t = $("track"); const i = Math.round(t.scrollLeft / Math.max(1,t.clientWidth)); if (i!==qi){ qi = i; posLabel(); } }, {passive:true});
+let paused = false; ["mouseenter","focusin","touchstart"].forEach(ev => $("quotes").addEventListener(ev, () => paused = true, {passive:true}));
+["mouseleave","focusout"].forEach(ev => $("quotes").addEventListener(ev, () => paused = false));
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) qTimer = setInterval(() => { if (!paused && !$("quotes").hidden && !document.hidden) goQuote(qi+1); }, 8000);
+
+function sampleData(){
+  const tile = (txt, bg) => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="6" fill="'+bg+'"/><text x="28" y="35" font-family="Arial" font-weight="700" font-size="18" fill="#fff" text-anchor="middle">'+txt+'</text></svg>');
+  const names = [["Sample Café","SC","#274e13"],["Example Hardware","EH","#a34700"],["Sample Arts Collective","SA","#6b4fa3"],["Example Bakery","EB","#b03a7a"],["Sample Block Club","SB","#1b370d"],["Example Bike Shop","EX","#55634d"]];
+  return {count: 14, logos: names.map(n => ({name:n[0], logo: tile(n[1], n[2])})),
+    quotes: [{name:"Sample Café", quote:"Sample quote: most of our regulars walk or bike here. Safer crossings mean more of them stop in."},
+             {name:"Example Hardware", quote:"Sample quote: our staff commute by bike, and we want them to get home safely."},
+             {name:"Sample Block Club", quote:"Sample quote: families on our block want kids to be able to walk to the park."}]};
+}
+async function loadSummary(){
+  if (!SCRIPT_URL) { summary = sampleData(); sampleMode = true; renderProof(); return; }
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+  try { const r = await fetch(SCRIPT_URL + "?action=summary", {signal: ctl.signal}); summary = await r.json(); renderProof(); }
+  catch(e) { /* page works without social proof */ }
+  finally { clearTimeout(t); }
+}
+
+/* ---- form ---- */
+const words = s => (s.trim().match(/[㐀-鿿]|[^\s㐀-鿿]+/g) || []).length;
+function countWords(){ const n = words($("quote").value), el = $("wc"); el.textContent = n ? T(n > 40 ? "words_over" : "words", {n}) : ""; el.classList.toggle("over", n > 40); }
+$("quote").addEventListener("input", countWords);
+
+function val(id){ return $(id).value.trim(); }
+function check(){
+  const bad = [];
+  ["org","name","role"].forEach(id => { if (!val(id)) bad.push($(id)); });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email"))) bad.push($("email"));
+  if (!document.querySelector("input[name=type]:checked")) bad.push($("typeChips"));
+  if (!$("authorized").checked) bad.push($("authWrap"));
+  document.querySelectorAll(".bad").forEach(el => el.classList.remove("bad"));
+  bad.forEach(el => el.classList.add("bad"));
+  return bad;
+}
+document.addEventListener("input", e => { if (e.target.closest(".bad")) e.target.closest(".bad").classList.remove("bad"); if (e.target.classList.contains("bad")) e.target.classList.remove("bad"); });
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const bad = check(), msg = $("msg");
+  if (bad.length) { msg.textContent = T("required"); msg.hidden = false; (bad[0].querySelector?.("input") || bad[0]).focus(); return; }
+  msg.hidden = true;
+  const btn = $("submit"); btn.disabled = true; btn.textContent = T("sending");
+  const data = {
+    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)),
+    org: val("org"), type: document.querySelector("input[name=type]:checked").value,
+    name: val("name"), role: val("role"), email: val("email"), web: val("web"),
+    quote: val("quote"), okQuote: $("okQuote").checked, okLogo: $("okLogo").checked,
+    survey: (document.querySelector("input[name=survey]:checked")||{}).value || "",
+    updates: $("updates").checked, authorized: true, lang,
+    volunteer: inPerson ? val("volunteer") : "", hp: $("hp").value, elapsed: Date.now() - startedAt
+  };
+  if (inPerson) store.set("be-signon-volunteer", data.volunteer);
+  try {
+    if (SCRIPT_URL) {
+      let ok = false;
+      try { const r = await fetch(SCRIPT_URL, {method:"POST", body: JSON.stringify(data)}); ok = (await r.json()).ok; }
+      catch(err) { await fetch(SCRIPT_URL, {method:"POST", mode:"no-cors", body: JSON.stringify(data)}); ok = true; }
+      if (!ok) throw new Error("rejected");
+    } else { await new Promise(r => setTimeout(r, 500)); }
+    sentOrg = data.org; showThanks(data.survey);
+    if (summary) { summary.count = (summary.count||0) + 1; renderProof(); }
+  } catch(err) {
+    msg.textContent = T("error"); msg.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = T("submit"); }
+});
+
+/* ---- thank-you screen ---- */
+let lastSurvey = "";
+function showThanks(survey){ lastSurvey = survey; $("formView").hidden = true; $("thanksView").hidden = false; renderThanks(); $("card").scrollIntoView({behavior:"smooth", block:"start"}); $("thanksView").focus({preventScroll:true}); }
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function linkBtn(text, href, cls, attrs){ const a = el("a", "btn" + (cls ? " "+cls : ""), text); a.href = href; if (/^https:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; } Object.assign(a, attrs||{}); return a; }
+function ics(){
+  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Bridgeport Environmentalists//Sign-on//EN","BEGIN:VEVENT",
+    "UID:cdot-bridgeport-open-house-20261210@bridgeportenviros.org","DTSTAMP:20261204T160000Z",
+    "DTSTART:"+EVENT.startUTC,"DTEND:"+EVENT.endUTC,"SUMMARY:"+EVENT.title,
+    "LOCATION:"+EVENT.place.replace(/,/g,"\\,"),
+    "DESCRIPTION:Hosted by CDOT. See the Connecting Bridgeport proposal and share your feedback. ASL\\, Spanish and Chinese interpretation provided. RSVP and survey: "+HUB_URL,
+    "URL:"+HUB_URL,"END:VEVENT","END:VCALENDAR"];
+  return "data:text/calendar;charset=utf-8," + encodeURIComponent(lines.join("\r\n"));
+}
+function renderThanks(){
+  $("thanksHead").textContent = T("thanks_head", {org: sentOrg});
+  const box = $("steps"); box.textContent = "";
+  const now = chicagoNow(), today = now.slice(0,8);
+  const surveyOpen = today <= SURVEY_LAST_DAY, meetingAhead = now < EVENT.endStamp;
+  const survey = el("div", "step"), meet = el("div", "step"), share = el("div", "step");
+
+  if (surveyOpen) {
+    const done = lastSurvey === "yes";
+    survey.append(el("h3", null, T(done ? "survey_done_head" : "survey_head")), el("p", null, T(done ? "survey_done_body" : "survey_body")));
+    if (!done) { survey.classList.add("lead"); const a = el("div","acts"); a.append(linkBtn(T("survey_btn"), HUB_URL)); survey.append(a); }
+    if (inPerson) {
+      const qr = el("div","qr"), code = el("div"), lab = el("span", null, T("qr_label"));
+      qr.append(code, lab); survey.append(qr); drawQR(code, HUB_URL);
+    }
+  }
+  if (meetingAhead) {
+    meet.append(el("h3", null, T(today === EVENT.day ? "meet_head_today" : "meet_head")), el("p","when",T("meet_when")), el("p",null,T("meet_where")), el("p","note",T("meet_note")));
+    const g = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(EVENT.title) + "&dates=" + EVENT.local + "&ctz=America/Chicago&location=" + encodeURIComponent(EVENT.place) + "&details=" + encodeURIComponent("Hosted by CDOT. ASL, Spanish and Chinese interpretation provided. RSVP and survey: " + HUB_URL);
+    const a = el("div","acts"); a.append(linkBtn(T("cal_google"), g), linkBtn(T("cal_ics"), ics(), "sec", {download: "cdot-bridgeport-open-house.ics"}), linkBtn(T("rsvp"), HUB_URL, "sec"));
+    meet.append(a);
+  }
+  share.append(el("h3", null, T("share_head")));
+  const sa = el("div","acts"), sb = el("button","btn sec",T("share_btn")), ok = el("span","copied"); sb.type = "button";
+  sb.onclick = async () => {
+    const u = new URL(location.href); u.search = lang === "en" ? "" : "?lang=" + lang; u.hash = "";
+    const payload = {title: T("page_title"), text: T("share_text"), url: u.toString()};
+    try { if (navigator.share && !inPerson) { await navigator.share(payload); return; } } catch(e) { if (e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(payload.text + " " + payload.url); ok.textContent = T("copied"); } catch(e) { ok.textContent = payload.url; }
+  };
+  sa.append(sb, ok); share.append(sa);
+
+  const order = lastSurvey === "yes" ? [meet, share, survey] : [survey, meet, share];
+  order.forEach(s => { if (s.childNodes.length) box.appendChild(s); });
+  $("another").hidden = !inPerson;
+}
+let qrLib = null;
+function drawQR(box, url){
+  const go = () => { try { const c = window.qrcode(0,"M"); c.addData(url); c.make(); box.innerHTML = c.createSvgTag({cellSize:4, margin:0, scalable:true}); } catch(e) {} };
+  if (window.qrcode) return go();
+  if (!qrLib) { qrLib = new Promise(r => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; s.onload = r; s.onerror = r; document.head.appendChild(s); }); }
+  qrLib.then(go);
+}
+$("another").onclick = () => {
+  $("form").reset(); $("updates").checked = true; $("volunteer").value = store.get("be-signon-volunteer") || "";
+  countWords(); startedAt = Date.now(); $("thanksView").hidden = true; $("formView").hidden = false;
+  $("card").scrollIntoView({behavior:"smooth"}); $("org").focus({preventScroll:true});
+};
+
+/* ---- start ---- */
+$("proposalLink").href = HUB_URL; $("neighborLink").href = HUB_URL;
+$("proposalLink").target = $("neighborLink").target = "_blank"; $("proposalLink").rel = $("neighborLink").rel = "noopener";
+if (inPerson) { $("kioskBar").hidden = false; $("volWrap").hidden = false; $("volunteer").value = store.get("be-signon-volunteer") || ""; }
+if (q.has("thanks") && preview) { sentOrg = "Sample Café"; lastSurvey = q.get("thanks"); $("formView").hidden = true; $("thanksView").hidden = false; }
+applyLang();
+loadSummary();
+}
+</script>
+</body>
+</html>
