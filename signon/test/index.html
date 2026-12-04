@@ -36,13 +36,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 .kiosk-bar{background:var(--forest);color:#fff;text-align:center;font-weight:700;font-size:14px;padding:8px 16px}
 .top{position:relative;background:var(--meadow)}
-.top img{display:block;width:100%;height:auto;max-height:340px;object-fit:cover;object-position:top}
+.top img{display:block;width:100%;height:auto}
 .col{max-width:760px;margin:0 auto;padding:0 16px}
 .card{background:var(--card);border-radius:32px;padding:clamp(24px,4.5vw,44px)}
 .hero{position:relative;margin-top:clamp(-150px,-12vw,-48px)}
-.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px;color:var(--ink-2)}
-.brand img{width:56px;height:56px;display:block}
+.hero-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:24px}
+.brand{display:block;width:320px;max-width:100%;line-height:0}
+.brand img{width:100%;height:auto;display:block}
+.brand:focus-visible{outline-offset:4px}
 .lang{position:relative}
 .lang select{appearance:none;-webkit-appearance:none;background:var(--white);border:1.5px solid var(--forest);border-radius:999px;padding:9px 38px 9px 16px;min-height:44px;font-weight:700;font-size:15px;color:var(--forest);cursor:pointer}
 .lang::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--forest);border-bottom:2px solid var(--forest);transform:translateY(-70%) rotate(45deg);pointer-events:none}
@@ -55,7 +56,7 @@ h1{margin:0 0 14px;font:800 clamp(32px,5.4vw,50px)/1.08 var(--display);color:var
 .callout{border-left:8px solid var(--forest);padding:2px 0 2px 18px;display:grid;gap:6px;justify-items:start}
 .callout h2{margin:0;font:800 clamp(20px,3vw,24px)/1.2 var(--display);color:var(--forest)}
 .callout p{margin:0 0 6px;font-size:16px;line-height:1.5}
-@media(max-width:480px){.brand span{display:none}}
+@media(max-width:560px){.lang{order:-1;margin-left:auto}.hero{padding-inline:20px}}
 </style>
 <div class="kiosk-bar" id="kioskBar" hidden data-t="kiosk_banner"></div>
 <div class="top"><img src="assets/be-meadow-top.jpg" alt="" aria-hidden="true" width="1600" height="545"></div>
@@ -63,7 +64,7 @@ h1{margin:0 0 14px;font:800 clamp(32px,5.4vw,50px)/1.08 var(--display);color:var
 <main class="col">
   <section class="card hero">
     <div class="hero-top">
-      <div class="brand"><img src="assets/be-square-logo.png" alt="" width="56" height="56"><span>Bridgeport Environmentalists</span></div>
+      <a class="brand" href="https://bridgeportenviros.org" target="_blank" rel="noopener"><img src="assets/be-full-logo.jpg" alt="Bridgeport Environmentalists home page" width="800" height="499"></a>
       <label class="lang" id="langWrap"><span class="sr" data-t="lang_label">Language</span><select id="langSel"></select></label>
     </div>
     <h1 data-t="title">Sign to support safe streets in Bridgeport</h1>
