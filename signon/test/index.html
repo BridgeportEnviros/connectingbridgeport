@@ -134,12 +134,12 @@ input[type=text],input[type=email],textarea{width:100%;font-size:16px;padding:12
 input[type=text]:focus,input[type=email]:focus,textarea:focus{border-color:var(--forest);outline:none;box-shadow:0 0 0 3px var(--meadow)}
 textarea{min-height:110px;resize:vertical;line-height:1.45}
 .bad{border-color:var(--worse)!important;box-shadow:0 0 0 2px var(--worse-soft)!important}
-.hint{margin:0;font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.wc{font-variant-numeric:tabular-nums;white-space:nowrap}.wc.over{color:var(--worse);font-weight:700}
 .box{display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer}
 .box input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--forest)}
 .panel{background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r-in);padding:16px 18px;display:grid;gap:12px;margin:0}
-.panel legend{float:left;width:100%;font-weight:700;font-size:15px;padding:0;margin-bottom:2px}
+.group{border:0;margin:0;padding:0;min-inline-size:0}
+.group legend{float:left;width:100%;padding:0;margin:0 0 6px}
+.group .panel{clear:both}
 .panel.auth{display:flex;font-weight:700}
 .privacy{margin:0;font-size:13px;color:var(--ink-2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:999px;border:1.5px solid var(--deep);background:var(--deep);color:#fff;font:700 15px/20px var(--body);cursor:pointer;text-decoration:none;text-align:center}
@@ -164,11 +164,12 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
         <label class="f"><span class="lab" data-t="f_email"></span><input type="email" id="email" autocomplete="email" inputmode="email" maxlength="160"></label>
         <label class="f"><span class="lab"><span data-t="f_quote"></span> <span class="opt" data-t="optional"></span></span>
           <textarea id="quote" maxlength="1500" rows="4"></textarea>
-          <span class="hint"><span data-t="f_quote_hint"></span><span class="wc" id="wc" aria-live="polite"></span></span>
         </label>
-        <fieldset class="panel"><legend data-t="feature_head"></legend>
-          <label class="box"><input type="checkbox" id="okQuote"><span data-t="c_quote"></span></label>
-          <label class="box"><input type="checkbox" id="okLogo"><span data-t="c_logo"></span></label>
+        <fieldset class="group"><legend class="lab" data-t="feature_head"></legend>
+          <div class="panel">
+            <label class="box"><input type="checkbox" id="okQuote"><span data-t="c_quote"></span></label>
+            <label class="box"><input type="checkbox" id="okLogo"><span data-t="c_logo"></span></label>
+          </div>
         </fieldset>
         <label class="box panel auth" id="authWrap"><input type="checkbox" id="authorized"><span data-t="authorized"></span></label>
         <div class="hp" aria-hidden="true"><label>Leave blank<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
@@ -210,7 +211,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 .meadow{display:block;width:100%;height:auto}
 .foot-wrap{background:var(--meadow)}
 </style>
-<div class="foot-wrap foot-text"><p data-t="foot_1"></p><p data-t="foot_2"></p></div>
+<div class="foot-wrap foot-text"><p data-t="foot_2"></p></div>
 <footer class="foot"><img class="meadow" src="assets/be-meadow-bottom.jpg" alt="" aria-hidden="true" width="1600" height="383"></footer>
 
 <script src="strings.js"></script>
@@ -259,7 +260,7 @@ function applyLang(){
   $("draftNote").hidden = !!S[lang].approved; $("draftNote").textContent = T("draft_note");
   const lb = $("letterBody"); lb.textContent = "";
   [T("letter_to"), ...S[lang].letter, T("letter_sign")].forEach((t,i,a) => { const p = document.createElement("p"); p.textContent = t; if (i===0) p.className = "to"; if (i===a.length-1) p.className = "sign"; lb.appendChild(p); });
-  countWords(); renderProof(); if (!$("thanksView").hidden) renderThanks();
+  renderProof(); if (!$("thanksView").hidden) renderThanks();
 }
 
 /* ---- signers: count, names, quotes ---- */
@@ -299,7 +300,7 @@ let paused = false; ["mouseenter","focusin","touchstart"].forEach(ev => $("quote
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { if (!paused && !$("proof").hidden && !$("quotes").hidden && !document.hidden) goQuote(qi+1); }, 8000);
 
 function sampleData(){
-  return {names: ["Example Bakery","Example Bike Shop","Example Hardware","Example Pizzeria","Sample Arts Collective","Sample Block Club","Sample Café","Sample Dental","Sample Tavern","Sample Yoga Studio"],
+  return {names: Array.from({length: 10}, (_, i) => "Sample Business " + (i + 1)),
     quotes: [{name:"Sample Café", quote:"Sample quote: most of our regulars walk or bike here. Safer crossings mean more of them stop in."},
              {name:"Example Hardware", quote:"Sample quote: our staff commute by bike, and we want them to get home safely."},
              {name:"Sample Block Club", quote:"Sample quote: families on our block want kids to be able to walk to the park."}]};
@@ -313,9 +314,6 @@ async function loadSummary(){
 }
 
 /* ---- form ---- */
-const words = s => (s.trim().match(/[㐀-鿿]|[^\s㐀-鿿]+/g) || []).length;
-function countWords(){ const n = words($("quote").value), el = $("wc"); el.textContent = n ? T(n > 40 ? "words_over" : "words", {n}) : ""; el.classList.toggle("over", n > 40); }
-$("quote").addEventListener("input", countWords);
 
 const val = id => $(id).value.trim();
 function check(){
@@ -407,7 +405,7 @@ function drawQR(box, url){
 }
 $("another").onclick = () => {
   $("form").reset(); $("volunteer").value = store.get("be-signon-volunteer") || "";
-  countWords(); startedAt = Date.now(); $("thanksView").hidden = true; $("formView").hidden = false;
+  startedAt = Date.now(); $("thanksView").hidden = true; $("formView").hidden = false;
   $("signCard").scrollIntoView({behavior:"smooth"}); $("org").focus({preventScroll:true});
 };
 
