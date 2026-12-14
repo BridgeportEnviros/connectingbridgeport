@@ -38,7 +38,7 @@ window.SIGNON_STRINGS = {
     letter: [
       "We, the undersigned community organizations and local businesses, support CDOT's Connecting Bridgeport proposal and the investment in safer streets it represents.",
       "From 2021 to 2025, Bridgeport saw more than 3,000 traffic crashes. Seventy-three people were seriously injured or killed, and seven lost their lives. Our customers, members, staff and neighbors deserve to get around Bridgeport safely, whether they walk, bike, drive or take transit.",
-      "CDOT's proposal uses proven designs that bring traffic to safer speeds and make our streets easier to cross. In addition, these designs bring added benefits to businesses and community members, such as increased foot traffic for businesses, improved health for community members who can more easily use active transportation options, and more. We urge CDOT to move forward with it, and we look forward to working together to see it built."
+      "CDOT's proposal uses proven designs that bring traffic to safer speeds and make our streets easier to cross. In addition, these designs increase foot traffic for businesses, improve health for community members, and more. We urge CDOT to move forward with it, and we look forward to working together to see it built."
     ],
     letter_sign: "Signed, the organizations and businesses listed",
     form_head: "Sign on for your organization",
