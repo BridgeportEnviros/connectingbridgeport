@@ -14,7 +14,7 @@ apps-script/        Code.gs + LogoSidebar.html, pasted into the Google Sheet
 ### 1. The Google Sheet
 1. Create a Google Sheet named **BE sign-on letter**, owned by the BE account that should keep the data. Share it only with BE leaders.
 2. **Extensions → Apps Script.** Replace `Code.gs` with `apps-script/Code.gs`. Add an HTML file named `LogoSidebar` and paste `apps-script/LogoSidebar.html` into it. Save.
-3. Back in the Sheet, reload the page. In the new **Sign-on letter** menu, choose **Set up / repair sheet** and approve the permissions.
+3. Back in the Sheet, reload the page. In the new **Sign-on letter** menu, choose **Set up / repair sheet** and approve the permissions. Run it again after pasting a newer `Code.gs`: it adds any new columns, such as **Show name**, without moving your data.
 4. Optional: to get an email for each new signer, go to **Project Settings → Script properties** and add `NOTIFY_EMAIL` = `you@example.com, lead@example.com`.
 
 ### 2. Publish the backend
@@ -32,14 +32,16 @@ With `SCRIPT_URL` empty, the page runs in preview mode with clearly labelled sam
 
 ## Reviewing signers (the Sheet is the review page)
 
-- Each submission is one row. **Orange rows** have consented to a quote or logo that nobody has reviewed yet.
+- Each submission is one row. **Orange rows** still need a look: the name isn't showing yet, or the signer consented to a quote or logo that nobody has turned on.
+- **Show name**: tick this to list the organization under **Who's signed** on the page. New rows start unticked, so nothing appears until a leader checks it. To tick several at once, select the cells and press Space.
+- **Sign-on letter → Add a signer by hand…**: for an organization that signed by email, on paper or at a meeting. It adds a row with the name already showing. Add contact details in the row if you have them.
 - **Show quote** / **Show logo**: tick these to feature a signer. The page only shows a quote or logo when the signer consented **and** a leader ticked the box. Light edits to the Quote cell are fine; trim long quotes there.
 - **Exclude**: tick for spam, duplicates or tests. Excluded rows drop out of the public count.
 - **Logo URL**: add a logo with **Sign-on letter → Upload logo for selected row…** It saves the image to Drive (folder *BE sign-on logos*), shares it view-only, fills the URL, and can tick Show logo. Any `https://` image URL also works if you paste it in.
 - **Corridor**: empty for now. Later, Claude can look up each signer's address and fill this in.
 - Changes reach the page within about a minute. **Sign-on letter → Refresh public page now** pushes them right away.
 
-The signer count, logo strip and quote carousel stay hidden until **8** signers (`SHOW_AFTER` in `index.html`). For the open house and the Dec 31 letter, filter out Exclude and copy the Organization column.
+The signer count, the Who's signed list, the logo strip and the quote carousel stay hidden until **8** signers (`SHOW_AFTER` in `index.html`). For the open house and the Dec 31 letter, filter out Exclude and copy the Organization column.
 
 ### Importing logos with Claude
 Ask Claude to find each consenting signer's logo, upload it to the *BE sign-on logos* Drive folder shared view-only, and put `https://drive.google.com/thumbnail?id=<FILE_ID>&sz=w400` in that row's Logo URL. Square or wide PNGs on white or transparent backgrounds look best in the 64px tiles.

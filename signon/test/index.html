@@ -105,11 +105,19 @@ h1{margin:0 0 14px;font:800 clamp(32px,5.4vw,50px)/1.08 var(--display);color:var
 .qnav{display:flex;gap:8px;margin-top:10px;align-items:center;justify-content:center}
 .qnav button{width:44px;height:44px;border:1.5px solid var(--forest);color:var(--forest);background:var(--white);border-radius:999px;cursor:pointer;font-size:20px;line-height:1}
 .qnav span{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:40px;text-align:center}
+.names{margin:0 0 22px;background:var(--card);border-radius:24px;padding:22px 26px}
+.names h2{margin:0 0 12px;font:800 20px/1.25 var(--display);color:var(--forest);text-align:center}
+.names ul{margin:0;padding:0;list-style:none;columns:2 220px;column-gap:28px}
+.names li{break-inside:avoid;padding:5px 0;border-bottom:1px solid var(--rule);font-weight:700;font-size:16px;line-height:1.35}
 .sample{margin:12px 0 0;font-size:12px;color:var(--ink-2);text-align:center}
 </style>
   <section class="proof" id="proof" hidden aria-live="polite">
     <p class="count" id="count"></p>
     <ul class="logos" id="logos"></ul>
+    <div class="names" id="names" hidden>
+      <h2 data-t="names_head">Who's signed</h2>
+      <ul id="nameList"></ul>
+    </div>
     <div id="quotes" hidden aria-roledescription="carousel">
       <h2 class="sr" data-t="quotes_head">Why they signed</h2>
       <div class="track" id="track" tabindex="0"></div>
@@ -271,6 +279,10 @@ function renderProof(){
     li.appendChild(img); ul.appendChild(li);
   });
   ul.hidden = !ul.children.length;
+  const nl = $("nameList"), names = (summary.names||[]).filter(x => typeof x === "string" && x.trim());
+  nl.textContent = "";
+  names.forEach(x => nl.appendChild(el("li", null, x)));
+  $("names").hidden = !names.length;
   renderQuotes();
 }
 let qi = 0;
@@ -297,7 +309,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => {
 function sampleData(){
   const tile = (txt, bg) => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="10" fill="'+bg+'"/><text x="28" y="35" font-family="Arial" font-weight="700" font-size="18" fill="#fff" text-anchor="middle">'+txt+'</text></svg>');
   const names = [["Sample Café","SC","#274e13"],["Example Hardware","EH","#a34700"],["Sample Arts Collective","SA","#6b4fa3"],["Example Bakery","EB","#b03a7a"],["Sample Block Club","SB","#1b370d"],["Example Bike Shop","EX","#55634d"]];
-  return {count: 14, logos: names.map(n => ({name:n[0], logo: tile(n[1], n[2])})),
+  return {count: 14, names: ["Example Bakery","Example Bike Shop","Example Hardware","Sample Arts Collective","Sample Block Club","Sample Café","Sample Dental","Sample Tavern"], logos: names.map(n => ({name:n[0], logo: tile(n[1], n[2])})),
     quotes: [{name:"Sample Café", quote:"Sample quote: most of our regulars walk or bike here. Safer crossings mean more of them stop in."},
              {name:"Example Hardware", quote:"Sample quote: our staff commute by bike, and we want them to get home safely."},
              {name:"Sample Block Club", quote:"Sample quote: families on our block want kids to be able to walk to the park."}]};
