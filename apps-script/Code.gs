@@ -3,8 +3,8 @@
  * Bound to the "BE sign-on letter" Google Sheet (Extensions → Apps Script).
  *
  * - doPost: saves a submission from the public page as a new row.
- * - doGet ?action=summary: public JSON with the signer count, the names a BE
- *   leader ticked "Show name" for, and ONLY the quotes and logos that the
+ * - doGet ?action=summary: public JSON with the names a BE
+ *   leader ticked "Show name" for (count = how many), and ONLY the quotes and logos that the
  *   signer consented to AND a BE leader turned on.
  * - Menu "Sign-on letter": set up the sheet, add a signer by hand, upload a
  *   logo for a row.
@@ -99,7 +99,6 @@ function doGet(e) {
     const g = (r, h) => r[COL[h] - 1];
     rows.forEach(r => {
       if (!g(r, 'Organization') || g(r, 'Exclude') === true) return;
-      out.count++;
       const name = String(g(r, 'Organization')).replace(/^'/, '');
       if (g(r, 'Show name') === true) out.names.push(name);
       if (g(r, 'OK to show logo') === true && g(r, 'Show logo') === true && /^https:\/\//.test(g(r, 'Logo URL'))) {
@@ -111,6 +110,7 @@ function doGet(e) {
     });
   }
   out.names.sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  out.count = out.names.length;  // the page's count always matches the names it lists
   const body = JSON.stringify(out);
   cache.put('summary', body, 60);
   return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);

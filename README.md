@@ -36,12 +36,13 @@ With `SCRIPT_URL` empty, the page runs in preview mode with clearly labelled sam
 - **Show name**: tick this to list the organization under **Who's signed** on the page. New rows start unticked, so nothing appears until a leader checks it. To tick several at once, select the cells and press Space.
 - **Sign-on letter → Add a signer by hand…**: for an organization that signed by email, on paper or at a meeting. It adds a row with the name already showing. Add contact details in the row if you have them.
 - **Show quote** / **Show logo**: tick these to feature a signer. The page only shows a quote or logo when the signer consented **and** a leader ticked the box. Light edits to the Quote cell are fine; trim long quotes there.
-- **Exclude**: tick for spam, duplicates or tests. Excluded rows drop out of the public count.
-- **Logo URL**: add a logo with **Sign-on letter → Upload logo for selected row…** It saves the image to Drive (folder *BE sign-on logos*), shares it view-only, fills the URL, and can tick Show logo. Any `https://` image URL also works if you paste it in.
+- **Exclude**: tick for spam, duplicates or tests. Excluded rows never show.
+- The count on the page is the number of names showing, so it always matches the list.
+- **Logo URL**: the page doesn't show logo tiles for now. Logos you add here are kept for later and for BE's social posts. Add a logo with **Sign-on letter → Upload logo for selected row…** It saves the image to Drive (folder *BE sign-on logos*), shares it view-only, fills the URL, and can tick Show logo. Any `https://` image URL also works if you paste it in.
 - **Corridor**: empty for now. Later, Claude can look up each signer's address and fill this in.
 - Changes reach the page within about a minute. **Sign-on letter → Refresh public page now** pushes them right away.
 
-The signer count, the Who's signed list, the logo strip and the quote carousel stay hidden until **8** signers (`SHOW_AFTER` in `index.html`). For the open house and the Dec 31 letter, filter out Exclude and copy the Organization column.
+The signer count, the Who's signed list and the quote carousel stay hidden until **8** names are showing (`SHOW_AFTER` in `index.html`). For the open house and the Dec 31 letter, filter out Exclude and copy the Organization column.
 
 ### Importing logos with Claude
 Ask Claude to find each consenting signer's logo, upload it to the *BE sign-on logos* Drive folder shared view-only, and put `https://drive.google.com/thumbnail?id=<FILE_ID>&sz=w400` in that row's Logo URL. Square or wide PNGs on white or transparent backgrounds look best in the 64px tiles.
