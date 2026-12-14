@@ -3,9 +3,11 @@
  * Bound to the "BE sign-on letter" Google Sheet (Extensions → Apps Script).
  *
  * - doPost: saves a submission from the public page as a new row.
- * - doGet ?action=summary: public JSON with the signer count and ONLY the
- *   quotes and logos that the signer consented to AND a BE leader turned on.
- * - Menu "Sign-on letter": set up the sheet, upload a logo for a row.
+ * - doGet ?action=summary: public JSON with the names a BE
+ *   leader ticked "Show name" for (count = how many), and ONLY the quotes and logos that the
+ *   signer consented to AND a BE leader turned on.
+ * - Menu "Sign-on letter": set up the sheet, add a signer by hand, upload a
+ *   logo for a row.
  *
  * Optional Script Property NOTIFY_EMAIL: comma-separated addresses that get
  * an email for each new signer (Project Settings → Script properties).
@@ -17,11 +19,11 @@ const HEADERS = [
   'Website / social', 'Authorized', 'Quote', 'Quote words',
   'OK to share quote', 'OK to show logo', 'Took CDOT survey', 'Wants updates',
   'Language', 'Collected by',
-  'Show quote', 'Show logo', 'Logo URL', 'Logo preview',
+  'Show name', 'Show quote', 'Show logo', 'Logo URL', 'Logo preview',
   'Corridor', 'Exclude', 'Notes'
 ];
 const COL = Object.fromEntries(HEADERS.map((h, i) => [h, i + 1]));
-const REVIEW_COLS = ['Show quote', 'Show logo', 'Exclude'];
+const REVIEW_COLS = ['Show name', 'Show quote', 'Show logo', 'Exclude'];
 const CHECKBOX_COLS = REVIEW_COLS.concat(['Authorized', 'OK to share quote', 'OK to show logo', 'Wants updates']);
 const LOGO_FOLDER = 'BE sign-on logos';
 
@@ -67,15 +69,11 @@ function doPost(e) {
       set('Wants updates', d.updates === true);
       set('Language', clip(d.lang, 5));
       set('Collected by', safe_(clip(d.volunteer, 80)));
+      set('Show name', false);
       set('Show quote', false);
       set('Show logo', false);
       set('Exclude', false);
-      sh.appendRow(row);
-      const r = sh.getLastRow();
-      const T = col_(COL['Logo URL']) + r;
-      sh.getRange(r, COL['Logo preview']).setFormula('=IF(' + T + '="","",IMAGE(' + T + '))');
-      const box = SpreadsheetApp.newDataValidation().requireCheckbox().build();
-      CHECKBOX_COLS.forEach(h => sh.getRange(r, COL[h]).setDataValidation(box));
+      appendSigner_(sh, row);
     } finally {
       lock.releaseLock();
     }
@@ -95,14 +93,14 @@ function doGet(e) {
   if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
   const sh = sheet_();
   const n = sh.getLastRow() - 1;
-  const out = { count: 0, logos: [], quotes: [] };
+  const out = { count: 0, names: [], logos: [], quotes: [] };
   if (n > 0) {
     const rows = sh.getRange(2, 1, n, HEADERS.length).getValues();
     const g = (r, h) => r[COL[h] - 1];
     rows.forEach(r => {
       if (!g(r, 'Organization') || g(r, 'Exclude') === true) return;
-      out.count++;
-      const name = String(g(r, 'Organization'));
+      const name = String(g(r, 'Organization')).replace(/^'/, '');
+      if (g(r, 'Show name') === true) out.names.push(name);
       if (g(r, 'OK to show logo') === true && g(r, 'Show logo') === true && /^https:\/\//.test(g(r, 'Logo URL'))) {
         out.logos.push({ name: name, logo: String(g(r, 'Logo URL')) });
       }
@@ -111,6 +109,8 @@ function doGet(e) {
       }
     });
   }
+  out.names.sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  out.count = out.names.length;  // the page's count always matches the names it lists
   const body = JSON.stringify(out);
   cache.put('summary', body, 60);
   return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
@@ -120,6 +120,7 @@ function doGet(e) {
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Sign-on letter')
+    .addItem('Add a signer by hand…', 'addSignerByHand')
     .addItem('Upload logo for selected row…', 'showLogoSidebar')
     .addItem('Refresh public page now', 'clearSummaryCache')
     .addSeparator()
@@ -139,8 +140,45 @@ function onEdit(e) {
   }
 }
 
+/**
+ * For an organization that signed by email, on paper or in a meeting:
+ * adds a row with its name already showing on the page.
+ */
+function addSignerByHand() {
+  const ui = SpreadsheetApp.getUi();
+  const res = ui.prompt('Add a signer by hand',
+    'Organization or business name, exactly as it should appear on the page:', ui.ButtonSet.OK_CANCEL);
+  if (res.getSelectedButton() !== ui.Button.OK) return;
+  const org = res.getResponseText().trim().slice(0, 140);
+  if (!org) return;
+  const row = new Array(HEADERS.length).fill('');
+  const set = (h, v) => { row[COL[h] - 1] = v; };
+  set('Submitted', new Date());
+  set('ID', 'manual-' + Utilities.getUuid());
+  set('Organization', safe_(org));
+  set('Authorized', true);
+  set('OK to share quote', false);
+  set('OK to show logo', false);
+  set('Wants updates', false);
+  set('Collected by', 'Added by hand');
+  set('Show name', true);
+  set('Show quote', false);
+  set('Show logo', false);
+  set('Exclude', false);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { appendSigner_(sheet_(), row); } finally { lock.releaseLock(); }
+  CacheService.getScriptCache().remove('summary');
+  SpreadsheetApp.getActive().toast(org + ' was added and shows on the page. Add contact details in its row if you have them.');
+}
+
 function setupSheet() {
   const sh = sheet_();
+  // Sheets made before "Show name" existed: add that column in its place so data stays lined up.
+  const have = sh.getRange(1, 1, 1, sh.getLastColumn() || 1).getValues()[0];
+  if (have.indexOf('Show name') === -1 && have.indexOf('Show quote') !== -1) {
+    sh.insertColumnBefore(have.indexOf('Show quote') + 1);
+  }
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS])
     .setFontWeight('bold').setBackground('#f3ffeb').setFontColor('#274e13').setWrap(true);
   sh.setFrozenRows(1);
@@ -161,17 +199,17 @@ function setupSheet() {
   sh.hideColumns(COL['ID']);
   // Highlight rows a leader still needs to review: consent given, nothing turned on yet.
   const rng = sh.getRange(2, 1, max, HEADERS.length);
-  const L = col_(COL['OK to share quote']), M = col_(COL['OK to show logo']),
+  const L = col_(COL['OK to share quote']), M = col_(COL['OK to show logo']), N = col_(COL['Show name']),
         R = col_(COL['Show quote']), S = col_(COL['Show logo']), W = col_(COL['Exclude']);
   const rules = [
     SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$' + W + '2=TRUE')
       .setFontColor('#9aa39a').setStrikethrough(true).setRanges([rng]).build(),
     SpreadsheetApp.newConditionalFormatRule()
-      .whenFormulaSatisfied('=AND($C2<>"",OR(AND($' + L + '2,NOT($' + R + '2)),AND($' + M + '2,NOT($' + S + '2))))')
+      .whenFormulaSatisfied('=AND($C2<>"",OR(NOT($' + N + '2),AND($' + L + '2,NOT($' + R + '2)),AND($' + M + '2,NOT($' + S + '2))))')
       .setBackground('#fff1e3').setRanges([rng]).build()
   ];
   sh.setConditionalFormatRules(rules);
-  SpreadsheetApp.getActive().toast('Sheet is set up. Orange rows have consent but haven\'t been reviewed yet.');
+  SpreadsheetApp.getActive().toast('Sheet is set up. Orange rows still need a look: tick Show name, and Show quote or Show logo where they agreed.');
 }
 
 function showLogoSidebar() {
@@ -208,6 +246,16 @@ function saveLogo(row, dataUrl, fileName, turnOn) {
 }
 
 /* ---------- helpers ---------- */
+
+/** Appends a signer row with its logo preview formula and checkboxes. */
+function appendSigner_(sh, row) {
+  sh.appendRow(row);
+  const r = sh.getLastRow();
+  const T = col_(COL['Logo URL']) + r;
+  sh.getRange(r, COL['Logo preview']).setFormula('=IF(' + T + '="","",IMAGE(' + T + '))');
+  const box = SpreadsheetApp.newDataValidation().requireCheckbox().build();
+  CHECKBOX_COLS.forEach(h => sh.getRange(r, COL[h]).setDataValidation(box));
+}
 
 function sheet_() {
   const ss = SpreadsheetApp.getActive();

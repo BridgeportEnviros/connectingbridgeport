@@ -20,7 +20,11 @@
    COLOUR and TYPE: BE social look, light only: mint ground, #fbfaf4 cards, forest headings, meadow strips; Montserrat 800 + Arial.
    LAYOUT: one centered column, the order a signer reads: what it is, the letter, who signed, sign. */
 :root{color-scheme:light;--mint:#f3ffeb;--meadow:#ccf6a8;--card:#fbfaf4;--white:#ffffff;--ink:#212121;--ink-2:#55634d;--forest:#274e13;--deep:#1b370d;--rule:#c9d3c3;--worse:#a34700;--worse-soft:#fff1e3;
---display:Montserrat,"Arial Black",Arial,sans-serif;--body:Arial,"Helvetica Neue",Helvetica,sans-serif}
+--display:Montserrat,"Arial Black",Arial,sans-serif;--body:Arial,"Helvetica Neue",Helvetica,sans-serif;
+/* Concentric corners: inner radius = outer radius - padding - border, never below half the outer radius. */
+--r-card:32px;--pad-card:clamp(24px,4.5vw,44px);
+--r-in:max(calc(var(--r-card) - var(--pad-card)),calc(var(--r-card) / 2));
+--pad-in:20px;--r-in2:max(calc(var(--r-in) - var(--pad-in) - 1.5px),calc(var(--r-in) / 2))}
 :lang(zh){--display:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--meadow);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip}
@@ -37,8 +41,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .kiosk-bar{background:var(--forest);color:#fff;text-align:center;font-weight:700;font-size:14px;padding:8px 16px}
 .top{position:relative;background:var(--meadow)}
 .top img{display:block;width:100%;height:auto}
-.col{max-width:760px;margin:0 auto;padding:0 16px}
-.card{background:var(--card);border-radius:32px;padding:clamp(24px,4.5vw,44px)}
+.col{max-width:912px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border-radius:var(--r-card);padding:var(--pad-card)}
 .hero{position:relative;margin-top:clamp(-150px,-12vw,-48px)}
 .hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-bottom:32px}
 .brand{display:block;width:400px;max-width:100%;line-height:0}
@@ -53,9 +57,8 @@ h1{margin:0 0 14px;font:800 clamp(32px,5.4vw,50px)/1.08 var(--display);color:var
 .lede{margin:0 0 14px}
 .draft{margin:-8px 0 18px;font-size:13px;color:var(--ink-2)}
 .what{margin:0 0 22px}
-.callout{border-left:8px solid var(--forest);padding:2px 0 2px 18px;display:grid;gap:6px;justify-items:start}
-.callout h2{margin:0;font:800 clamp(20px,3vw,24px)/1.2 var(--display);color:var(--forest)}
-.callout p{margin:0 0 6px;font-size:16px;line-height:1.5}
+.jump{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--forest);background:var(--white);color:var(--forest);font:700 15px/20px var(--body);text-decoration:none}
+.jump:hover{background:var(--mint)}
 @media(max-width:560px){.lang{order:-1;margin-left:auto}.hero{padding-inline:20px}}
 </style>
 <div class="kiosk-bar" id="kioskBar" hidden data-t="kiosk_banner"></div>
@@ -71,17 +74,13 @@ h1{margin:0 0 14px;font:800 clamp(32px,5.4vw,50px)/1.08 var(--display);color:var
     <p class="draft" id="draftNote" hidden></p>
     <p class="lede"><span data-t="lede_a"></span><a id="proposalLink" href="#" data-t="lede_link"></a><span data-t="lede_b"></span></p>
     <p class="what" data-t="what_body"></p>
-    <div class="callout">
-      <h2 data-t="neighbor">Signing as a neighbor?</h2>
-      <p data-t="neighbor_body"></p>
-      <a class="btn sec2" id="neighborLink" href="#" data-t="neighbor_link">Take CDOT's survey</a>
-    </div>
+    <a class="jump" id="jump" href="#signCard"><span data-t="jump">Sign on</span><span aria-hidden="true">↓</span></a>
   </section>
 
 <style>
 .sec{margin-top:24px}
 .sec h2{margin:0 0 16px;font:800 clamp(24px,3.6vw,30px)/1.15 var(--display);color:var(--forest)}
-.letter{background:var(--white);border:1px solid var(--rule);border-radius:24px;padding:clamp(22px,4vw,36px);font-size:17px;line-height:1.6}
+.letter{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-in);padding:clamp(22px,4vw,36px);font-size:17px;line-height:1.6}
 .letter p{margin:0 0 14px}.letter p:last-child{margin:0}
 .letter .to,.letter .sign{font-weight:700;color:var(--forest)}
 </style>
@@ -93,10 +92,7 @@ h1{margin:0 0 14px;font:800 clamp(32px,5.4vw,50px)/1.08 var(--display);color:var
 <style>
 .proof{margin-top:24px;padding:0 4px}
 .count{margin:0 0 14px;font:800 clamp(22px,3.4vw,28px)/1.2 var(--display);color:var(--forest);text-align:center}
-.logos{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0 0 20px;padding:0;list-style:none}
-.logos li{width:76px;height:76px;background:var(--white);border:1px solid var(--rule);border-radius:16px;display:grid;place-items:center;overflow:hidden}
-.logos img{max-width:62px;max-height:62px;display:block}
-.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px;background:var(--card)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--r-card);background:var(--card)}
 .track::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;padding:26px 30px;margin:0}
 .slide blockquote{margin:0 0 10px;font:700 19px/1.45 var(--body);color:var(--ink)}
@@ -105,11 +101,18 @@ h1{margin:0 0 14px;font:800 clamp(32px,5.4vw,50px)/1.08 var(--display);color:var
 .qnav{display:flex;gap:8px;margin-top:10px;align-items:center;justify-content:center}
 .qnav button{width:44px;height:44px;border:1.5px solid var(--forest);color:var(--forest);background:var(--white);border-radius:999px;cursor:pointer;font-size:20px;line-height:1}
 .qnav span{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:40px;text-align:center}
+.names{margin:0 0 22px;background:var(--card);border-radius:var(--r-card);padding:22px 26px}
+.names h2{margin:0 0 12px;font:800 20px/1.25 var(--display);color:var(--forest);text-align:center}
+.names ul{margin:0;padding:0;list-style:none;columns:2 220px;column-gap:28px}
+.names li{break-inside:avoid;padding:5px 0;border-bottom:1px solid var(--rule);font-weight:700;font-size:16px;line-height:1.35}
 .sample{margin:12px 0 0;font-size:12px;color:var(--ink-2);text-align:center}
 </style>
   <section class="proof" id="proof" hidden aria-live="polite">
     <p class="count" id="count"></p>
-    <ul class="logos" id="logos"></ul>
+    <div class="names" id="names" hidden>
+      <h2 data-t="names_head">Who's signed</h2>
+      <ul id="nameList"></ul>
+    </div>
     <div id="quotes" hidden aria-roledescription="carousel">
       <h2 class="sr" data-t="quotes_head">Why they signed</h2>
       <div class="track" id="track" tabindex="0"></div>
@@ -125,16 +128,18 @@ form{display:grid;gap:18px}
 label.f{display:grid;gap:6px}
 .lab{font-weight:700;font-size:15px}
 .opt{font-weight:400;color:var(--ink-2);font-size:13px}
-input[type=text],input[type=email],textarea{width:100%;font-size:16px;padding:12px 14px;min-height:48px;background:var(--white);border:1.5px solid var(--rule);border-radius:12px}
+.aside{margin:2px 0 0;font-size:15px;color:var(--ink-2)}
+.aside a{font-weight:400;text-decoration:underline;text-underline-offset:2px}
+input[type=text],input[type=email],textarea{width:100%;font-size:16px;padding:12px 14px;min-height:48px;background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r-in)}
 input[type=text]:focus,input[type=email]:focus,textarea:focus{border-color:var(--forest);outline:none;box-shadow:0 0 0 3px var(--meadow)}
 textarea{min-height:110px;resize:vertical;line-height:1.45}
 .bad{border-color:var(--worse)!important;box-shadow:0 0 0 2px var(--worse-soft)!important}
-.hint{margin:0;font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.wc{font-variant-numeric:tabular-nums;white-space:nowrap}.wc.over{color:var(--worse);font-weight:700}
 .box{display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer}
 .box input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--forest)}
-.panel{background:var(--white);border:1.5px solid var(--rule);border-radius:16px;padding:16px 18px;display:grid;gap:12px;margin:0}
-.panel legend{float:left;width:100%;font-weight:700;font-size:15px;padding:0;margin-bottom:2px}
+.panel{background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r-in);padding:16px 18px;display:grid;gap:12px;margin:0}
+.group{border:0;margin:0;padding:0;min-inline-size:0}
+.group legend{float:left;width:100%;padding:0;margin:0 0 6px}
+.group .panel{clear:both}
 .panel.auth{display:flex;font-weight:700}
 .privacy{margin:0;font-size:13px;color:var(--ink-2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:999px;border:1.5px solid var(--deep);background:var(--deep);color:#fff;font:700 15px/20px var(--body);cursor:pointer;text-decoration:none;text-align:center}
@@ -151,6 +156,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
       <form id="form" novalidate>
         <label class="f" hidden id="volWrap"><span class="lab" data-t="f_volunteer"></span><input type="text" id="volunteer" autocomplete="name" maxlength="80"></label>
         <label class="f"><span class="lab" data-t="f_org"></span><input type="text" id="org" autocomplete="organization" maxlength="140"></label>
+        <p class="aside" id="neighborLine"><span data-t="neighbor"></span> <a id="neighborLink" href="#" data-t="neighbor_link"></a></p>
         <div class="row2">
           <label class="f"><span class="lab" data-t="f_name"></span><input type="text" id="name" autocomplete="name" maxlength="100"></label>
           <label class="f"><span class="lab" data-t="f_role"></span><input type="text" id="role" autocomplete="organization-title" maxlength="100" data-ph="f_role_ph"></label>
@@ -158,11 +164,12 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
         <label class="f"><span class="lab" data-t="f_email"></span><input type="email" id="email" autocomplete="email" inputmode="email" maxlength="160"></label>
         <label class="f"><span class="lab"><span data-t="f_quote"></span> <span class="opt" data-t="optional"></span></span>
           <textarea id="quote" maxlength="1500" rows="4"></textarea>
-          <span class="hint"><span data-t="f_quote_hint"></span><span class="wc" id="wc" aria-live="polite"></span></span>
         </label>
-        <fieldset class="panel"><legend data-t="feature_head"></legend>
-          <label class="box"><input type="checkbox" id="okQuote"><span data-t="c_quote"></span></label>
-          <label class="box"><input type="checkbox" id="okLogo"><span data-t="c_logo"></span></label>
+        <fieldset class="group"><legend class="lab" data-t="feature_head"></legend>
+          <div class="panel">
+            <label class="box"><input type="checkbox" id="okQuote"><span data-t="c_quote"></span></label>
+            <label class="box"><input type="checkbox" id="okLogo"><span data-t="c_logo"></span></label>
+          </div>
         </fieldset>
         <label class="box panel auth" id="authWrap"><input type="checkbox" id="authorized"><span data-t="authorized"></span></label>
         <div class="hp" aria-hidden="true"><label>Leave blank<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
@@ -175,7 +182,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 <style>
 .thanks h2{font-size:clamp(26px,4vw,34px)}
 .thanks>p{margin:0 0 20px}
-.step{background:var(--white);border:1.5px solid var(--rule);border-radius:20px;padding:20px 22px;margin:0 0 14px}
+.step{background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r-in);padding:var(--pad-in) 22px;margin:0 0 14px}
 .step.lead{border-color:var(--forest);border-width:2px}
 .step h3{margin:0 0 6px;font:800 20px/1.25 var(--display);color:var(--forest)}
 .step p{margin:0 0 12px}
@@ -183,7 +190,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 .step .note{font-size:13px;color:var(--ink-2)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .qr{display:flex;gap:16px;align-items:center;margin-top:14px}
-.qr div{width:132px;height:132px;background:#fff;padding:6px;border-radius:12px;border:1px solid var(--rule);flex:none}
+.qr div{width:132px;height:132px;background:#fff;padding:6px;border-radius:var(--r-in2);border:1px solid var(--rule);flex:none}
 .qr svg{width:100%;height:100%;display:block}
 .qr span{font-weight:700;color:var(--forest)}
 .copied{font-size:14px;color:var(--forest);font-weight:700;align-self:center}
@@ -199,12 +206,12 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 
 <style>
 .foot{margin-top:40px;background:var(--meadow)}
-.foot-text{max-width:760px;margin:0 auto;padding:0 20px 18px;font-size:12px;line-height:16px;color:var(--ink-2);text-align:center;background:var(--meadow)}
+.foot-text{max-width:912px;margin:0 auto;padding:0 20px 18px;font-size:12px;line-height:16px;color:var(--ink-2);text-align:center;background:var(--meadow)}
 .foot-text p{margin:0 0 4px}
 .meadow{display:block;width:100%;height:auto}
 .foot-wrap{background:var(--meadow)}
 </style>
-<div class="foot-wrap foot-text"><p data-t="foot_1"></p><p data-t="foot_2"></p></div>
+<div class="foot-wrap foot-text"><p data-t="foot_2"></p></div>
 <footer class="foot"><img class="meadow" src="assets/be-meadow-bottom.jpg" alt="" aria-hidden="true" width="1600" height="383"></footer>
 
 <script src="strings.js"></script>
@@ -212,7 +219,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 {
 /* ===== Settings: edit these ===== */
 const SCRIPT_URL = "";            // Apps Script web app URL (ends in /exec). Empty = preview with sample data.
-const SHOW_AFTER = 8;             // show count, logos and quotes once this many have signed
+const SHOW_AFTER = 8;             // show the count, names and quotes once this many names are showing
 const SHOW_DRAFT_LANGS = true;    // test page: list draft translations in the menu (marked as drafts)
 const HUB_URL = "https://www.chicago.gov/bridgeport2027"; // CDOT proposal, survey and RSVP
 const EVENT = {title:"CDOT Connecting Bridgeport open house", startUTC:"20261211T000000Z", endUTC:"20261211T013000Z",
@@ -253,24 +260,22 @@ function applyLang(){
   $("draftNote").hidden = !!S[lang].approved; $("draftNote").textContent = T("draft_note");
   const lb = $("letterBody"); lb.textContent = "";
   [T("letter_to"), ...S[lang].letter, T("letter_sign")].forEach((t,i,a) => { const p = document.createElement("p"); p.textContent = t; if (i===0) p.className = "to"; if (i===a.length-1) p.className = "sign"; lb.appendChild(p); });
-  countWords(); renderProof(); if (!$("thanksView").hidden) renderThanks();
+  renderProof(); if (!$("thanksView").hidden) renderThanks();
 }
 
-/* ---- signers: count, logos, quotes ---- */
+/* ---- signers: count, names, quotes ---- */
 function renderProof(){
   if (!summary) return;
-  const n = summary.count || 0, show = n >= SHOW_AFTER;
+  const names = (summary.names||[]).filter(x => typeof x === "string" && x.trim());
+  const n = names.length, show = n >= SHOW_AFTER;  // the count always matches the names shown
   $("proof").hidden = !show;
   $("sampleNote").hidden = !sampleMode;
   if (!show) return;
   $("count").textContent = n === 1 ? T("count_one") : T("count", {n: n.toLocaleString(lang === "zh" ? "zh-Hant" : lang)});
-  const ul = $("logos"); ul.textContent = "";
-  (summary.logos||[]).filter(l => /^(https:|data:image\/svg)/.test(l.logo||"")).slice(0,40).forEach(l => {
-    const li = document.createElement("li"), img = document.createElement("img");
-    img.src = l.logo; img.alt = l.name; img.title = l.name; img.loading = "lazy"; img.onerror = () => li.remove();
-    li.appendChild(img); ul.appendChild(li);
-  });
-  ul.hidden = !ul.children.length;
+  const nl = $("nameList");
+  nl.textContent = "";
+  names.forEach(x => nl.appendChild(el("li", null, x)));
+  $("names").hidden = !names.length;
   renderQuotes();
 }
 let qi = 0;
@@ -295,9 +300,7 @@ let paused = false; ["mouseenter","focusin","touchstart"].forEach(ev => $("quote
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { if (!paused && !$("proof").hidden && !$("quotes").hidden && !document.hidden) goQuote(qi+1); }, 8000);
 
 function sampleData(){
-  const tile = (txt, bg) => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="10" fill="'+bg+'"/><text x="28" y="35" font-family="Arial" font-weight="700" font-size="18" fill="#fff" text-anchor="middle">'+txt+'</text></svg>');
-  const names = [["Sample Café","SC","#274e13"],["Example Hardware","EH","#a34700"],["Sample Arts Collective","SA","#6b4fa3"],["Example Bakery","EB","#b03a7a"],["Sample Block Club","SB","#1b370d"],["Example Bike Shop","EX","#55634d"]];
-  return {count: 14, logos: names.map(n => ({name:n[0], logo: tile(n[1], n[2])})),
+  return {names: Array.from({length: 10}, (_, i) => "Sample Business " + (i + 1)),
     quotes: [{name:"Sample Café", quote:"Sample quote: most of our regulars walk or bike here. Safer crossings mean more of them stop in."},
              {name:"Example Hardware", quote:"Sample quote: our staff commute by bike, and we want them to get home safely."},
              {name:"Sample Block Club", quote:"Sample quote: families on our block want kids to be able to walk to the park."}]};
@@ -311,9 +314,6 @@ async function loadSummary(){
 }
 
 /* ---- form ---- */
-const words = s => (s.trim().match(/[㐀-鿿]|[^\s㐀-鿿]+/g) || []).length;
-function countWords(){ const n = words($("quote").value), el = $("wc"); el.textContent = n ? T(n > 40 ? "words_over" : "words", {n}) : ""; el.classList.toggle("over", n > 40); }
-$("quote").addEventListener("input", countWords);
 
 const val = id => $(id).value.trim();
 function check(){
@@ -349,7 +349,6 @@ $("form").addEventListener("submit", async e => {
       if (!ok) throw new Error("rejected");
     } else { await new Promise(r => setTimeout(r, 500)); }
     sentOrg = data.org; showThanks();
-    if (summary) { summary.count = (summary.count||0) + 1; renderProof(); }
   } catch(err) {
     msg.textContent = T("error"); msg.hidden = false;
   } finally { btn.disabled = false; btn.textContent = T("submit"); }
@@ -406,11 +405,15 @@ function drawQR(box, url){
 }
 $("another").onclick = () => {
   $("form").reset(); $("volunteer").value = store.get("be-signon-volunteer") || "";
-  countWords(); startedAt = Date.now(); $("thanksView").hidden = true; $("formView").hidden = false;
+  startedAt = Date.now(); $("thanksView").hidden = true; $("formView").hidden = false;
   $("signCard").scrollIntoView({behavior:"smooth"}); $("org").focus({preventScroll:true});
 };
 
 /* ---- start ---- */
+$("jump").addEventListener("click", e => {
+  e.preventDefault();
+  $("signCard").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+});
 for (const a of [$("proposalLink"), $("neighborLink")]) { a.href = HUB_URL; a.target = "_blank"; a.rel = "noopener"; }
 if (inPerson) { $("kioskBar").hidden = false; $("volWrap").hidden = false; $("volunteer").value = store.get("be-signon-volunteer") || ""; }
 if (q.has("thanks") && preview) { sentOrg = "Sample Café"; $("formView").hidden = true; $("thanksView").hidden = false; }
