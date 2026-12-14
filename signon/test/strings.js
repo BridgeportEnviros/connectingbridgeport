@@ -26,7 +26,7 @@ window.SIGNON_STRINGS = {
     title: "Sign to support safe streets in Bridgeport",
     lede: "CDOT has proposed a network of street safety upgrades for Bridgeport. Sign on as a business or organization to tell CDOT and our alderperson you support it.",
     what_head: "What CDOT is proposing",
-    what_body: "The plan adds protected bike lanes, a neighborhood greenway, calmer traffic on residential streets and safer crossings for people walking, all designed to bring cars to safer speeds. In addition, new diagonal parking on Emerald would make up for reduced parallel parking on Halsted from the bike lanes. Furthermore, improved biking and pedestrian transportation on Halsted will mean more foot traffic for local businesses. Overall, these changes would be positive for pedestrians, drivers, bike riders, businesses, and our community as a whole.",
+    what_body: "The plan adds protected bike lanes, a neighborhood greenway, calmer traffic on residential streets and safer crossings for people walking, all designed to bring cars to safer speeds. In addition, new diagonal parking on Emerald would make up for reduced parallel parking on Halsted from the bike lanes. Improved biking and pedestrian transportation on Halsted will mean more foot traffic for local businesses. Overall, these changes would be positive for pedestrians, drivers, bike riders, businesses, and our community as a whole.",
     stat_fig: "73",
     stat_text: "people seriously injured or killed in more than 3,000 Bridgeport crashes, 2021–2025",
     stat_src: "Source: CDOT, Connecting Bridgeport video (2026)",
