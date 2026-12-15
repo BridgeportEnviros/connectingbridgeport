@@ -170,16 +170,15 @@ function setupSheet() {
   const sh = sheet_();
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  try { matchColumns_(sh); } finally { lock.releaseLock(); }
+  try { matchColumns_(sh); tidyRows_(sh); } finally { lock.releaseLock(); }
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS])
     .setFontWeight('bold').setBackground('#f3ffeb').setFontColor('#274e13').setWrap(true);
   sh.setFrozenRows(1);
   sh.setFrozenColumns(COL['Organization']);
+  // Checkboxes go only on rows that hold a signer (tidyRows_ and appendSigner_ add them).
+  // An empty checkbox counts as a filled cell, so boxes on blank rows would push
+  // every new signer to the bottom of the sheet.
   const max = sh.getMaxRows() - 1;
-  const box = SpreadsheetApp.newDataValidation().requireCheckbox().build();
-  CHECKBOX_COLS.forEach(h => {
-    sh.getRange(2, COL[h], max, 1).setDataValidation(box);
-  });
   // Review columns stand out in deep green headers.
   REVIEW_COLS.concat(['Logo URL', 'Logo preview', 'Notes']).forEach(h => {
     sh.getRange(1, COL[h]).setBackground('#1b370d').setFontColor('#ffffff');
@@ -273,7 +272,8 @@ function matchColumns_(sh) {
   const n = sh.getLastRow() - 1;
   const old = n > 0 ? sh.getRange(2, 1, n, lastCol).getValues() : [];
   const rows = old.map(r => {
-    const out = HEADERS.map(h => (h in at && h !== 'Logo preview') ? r[at[h]] : '');
+    const out = HEADERS.map(h => (h in at && h !== 'Logo preview') ? r[at[h]] : '')
+      .map(v => typeof v === 'string' ? safe_(v) : v);
     const kept = dropped.filter(([, i]) => r[i] !== '' && r[i] !== false && r[i] !== null)
       .map(([h, i]) => h + ': ' + r[i]);
     if (kept.length) {
@@ -297,6 +297,35 @@ function matchColumns_(sh) {
     sh.getRange(2, COL['Logo preview'], rows.length, 1)
       .setFormulas(rows.map((_, i) => ['=IF(' + T + (i + 2) + '="","",IMAGE(' + T + (i + 2) + '))']));
   }
+}
+
+/**
+ * Moves every signer up so the rows start at row 2 with no gaps, and takes the
+ * checkboxes off blank rows. Fixes sheets where new signers landed far down the sheet.
+ */
+function tidyRows_(sh) {
+  const last = sh.getLastRow();
+  if (last < 2) return;
+  const all = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  const keyCols = ['Submitted', 'ID', 'Organization', 'Contact name', 'Email', 'Notes'].map(h => COL[h] - 1);
+  const p = COL['Logo preview'] - 1;
+  const rows = all.filter(r => keyCols.some(i => r[i] !== '' && r[i] !== null))
+    .map(r => r.map((v, i) => i === p ? '' : (typeof v === 'string' ? safe_(v) : v)));
+  const span = sh.getRange(2, 1, last - 1, HEADERS.length);
+  span.clearContent();
+  span.clearDataValidations();
+  if (!rows.length) return;
+  sh.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+  const T = col_(COL['Logo URL']);
+  sh.getRange(2, COL['Logo preview'], rows.length, 1)
+    .setFormulas(rows.map((_, i) => ['=IF(' + T + (i + 2) + '="","",IMAGE(' + T + (i + 2) + '))']));
+  const box = SpreadsheetApp.newDataValidation().requireCheckbox().build();
+  CHECKBOX_COLS.forEach(h => {
+    const c = COL[h] - 1;
+    sh.getRange(2, COL[h], rows.length, 1)
+      .setValues(rows.map(r => [r[c] === true]))
+      .setDataValidation(box);
+  });
 }
 
 /** Appends a signer row with its logo preview formula and checkboxes. */
