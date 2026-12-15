@@ -261,7 +261,7 @@ function applyLang(){
 function renderProof(){
   if (!summary) return;
   const names = (summary.names||[]).filter(x => typeof x === "string" && x.trim());
-  const n = names.length, show = n >= SHOW_AFTER;  // the count always matches the names shown
+  const n = names.length, show = n >= (q.has("showall") ? 1 : SHOW_AFTER);  // ?showall: test with fewer names; the count always matches the names shown
   $("proof").hidden = !show;
   $("sampleNote").hidden = !sampleMode;
   if (!show) return;

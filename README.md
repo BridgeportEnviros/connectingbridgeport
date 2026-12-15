@@ -42,7 +42,7 @@ With `SCRIPT_URL` empty, the page runs in preview mode with clearly labelled sam
 - **Logo URL**: the page doesn't show logo tiles for now. Logos you add here are kept for later and for BE's social posts. Add a logo with **Sign-on letter → Upload logo for selected row…** It saves the image to Drive (folder *BE sign-on logos*), shares it view-only, fills the URL, and can tick Show logo. Any `https://` image URL also works if you paste it in.
 - Changes reach the page within about a minute. **Sign-on letter → Refresh public page now** pushes them right away.
 
-The signer count, the Who's signed list and the quote carousel stay hidden until **8** names are showing (`SHOW_AFTER` in `index.html`). For the open house and the Dec 31 letter, filter out Exclude and copy the Organization column.
+The signer count, the Who's signed list and the quote carousel stay hidden until **8** names are showing (`SHOW_AFTER` in `index.html`). To test with fewer, add `?showall=1` to the page address; only you will see the list that way. For the open house and the Dec 31 letter, filter out Exclude and copy the Organization column.
 
 ### Importing logos with Claude
 Ask Claude to find each consenting signer's logo, upload it to the *BE sign-on logos* Drive folder shared view-only, and put `https://drive.google.com/thumbnail?id=<FILE_ID>&sz=w400` in that row's Logo URL. Square or wide PNGs on white or transparent backgrounds look best in the 64px tiles.
