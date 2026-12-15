@@ -15,7 +15,7 @@ apps-script/        Code.gs + LogoSidebar.html + appsscript.json, pasted into th
 1. Create a Google Sheet named **BE sign-on letter**, owned by the BE account that should keep the data. Share it only with BE leaders.
 2. **Extensions → Apps Script.** Replace `Code.gs` with `apps-script/Code.gs`. Add an HTML file named `LogoSidebar` and paste `apps-script/LogoSidebar.html` into it. Save.
    Then limit the script's access: in **Project Settings**, tick **Show "appsscript.json" manifest file in editor**, open `appsscript.json` in the file list, replace everything in it with `apps-script/appsscript.json`, and save. This stops Google asking for access to your whole Drive: the script can then only edit this Sheet, see and change the files it creates itself (the signer logo folder), show its menu, and send the new-signer email.
-3. Back in the Sheet, reload the page. In the new **Sign-on letter** menu, choose **Set up / repair sheet** and approve the permissions. This also makes a **BE sign-on logos** folder in your Drive for uploaded logos. Move it into whichever folder you like, or rename it: the script remembers the folder itself, so uploads keep going there. Don't create a new folder for this by hand, since the script can only use one it made. If you approved full Drive access before adding `appsscript.json`, you can remove it at myaccount.google.com → Security → Your connections to third-party apps, then run Set up again. Run it again after pasting a newer `Code.gs`: it adds any new columns, such as **Show name**, without moving your data.
+3. Back in the Sheet, reload the page. In the new **Sign-on letter** menu, choose **Set up / repair sheet** and approve the permissions. This also makes a **BE sign-on logos** folder in your Drive for uploaded logos. Move it into whichever folder you like, or rename it: the script remembers the folder itself, so uploads keep going there. Don't create a new folder for this by hand, since the script can only use one it made. If you approved full Drive access before adding `appsscript.json`, you can remove it at myaccount.google.com → Security → Your connections to third-party apps, then run Set up again. Run it again after pasting a newer `Code.gs`: it rearranges the columns to match, keeps every row's data, and moves anything typed in a removed column into that row's **Notes**.
 4. Optional: to get an email for each new signer, go to **Project Settings → Script properties** and add `NOTIFY_EMAIL` = `you@example.com, lead@example.com`.
 
 ### 2. Publish the backend
@@ -40,7 +40,6 @@ With `SCRIPT_URL` empty, the page runs in preview mode with clearly labelled sam
 - **Exclude**: tick for spam, duplicates or tests. Excluded rows never show.
 - The count on the page is the number of names showing, so it always matches the list.
 - **Logo URL**: the page doesn't show logo tiles for now. Logos you add here are kept for later and for BE's social posts. Add a logo with **Sign-on letter → Upload logo for selected row…** It saves the image to Drive (folder *BE sign-on logos*), shares it view-only, fills the URL, and can tick Show logo. Any `https://` image URL also works if you paste it in.
-- **Corridor**: empty for now. Later, Claude can look up each signer's address and fill this in.
 - Changes reach the page within about a minute. **Sign-on letter → Refresh public page now** pushes them right away.
 
 The signer count, the Who's signed list and the quote carousel stay hidden until **8** names are showing (`SHOW_AFTER` in `index.html`). For the open house and the Dec 31 letter, filter out Exclude and copy the Organization column.
@@ -64,8 +63,8 @@ The Chinese text is Traditional, to match CDOT's flyers. Lines marked `/* CDOT o
 
 ## Dates the page handles on its own (Chicago time)
 - Through 7:30 pm Dec 10: the thank-you screen shows the open house card (Google Calendar, Apple/Outlook .ics, RSVP). On Dec 10 it says "Tonight."
-- Through Dec 31: the survey card. If the signer said they haven't taken the survey, it comes first.
-- To test, add `?preview=1&thanks=not_yet&now=202612101700` (YYYYMMDDhhmm).
+- Through Dec 31: the survey card.
+- To test, add `?preview=1&now=202612101700` (YYYYMMDDhhmm).
 
 ## Things to check before launch
 - `HUB_URL` points to `https://www.chicago.gov/bridgeport2027`. Confirm it opens CDOT's page.

@@ -14,17 +14,17 @@
  */
 
 const SHEET = 'Submissions';
+// Only what the form collects, plus the columns BE leaders use to review signers.
 const HEADERS = [
-  'Submitted', 'ID', 'Organization', 'Type', 'Contact name', 'Role', 'Email',
-  'Website / social', 'Authorized', 'Quote', 'Quote words',
-  'OK to share quote', 'OK to show logo', 'Took CDOT survey', 'Wants updates',
+  'Submitted', 'ID', 'Organization', 'Contact name', 'Role', 'Email',
+  'Authorized', 'Quote', 'OK to share quote', 'OK to show logo',
   'Language', 'Collected by',
   'Show name', 'Show quote', 'Show logo', 'Logo URL', 'Logo preview',
-  'Corridor', 'Exclude', 'Notes'
+  'Exclude', 'Notes'
 ];
 const COL = Object.fromEntries(HEADERS.map((h, i) => [h, i + 1]));
 const REVIEW_COLS = ['Show name', 'Show quote', 'Show logo', 'Exclude'];
-const CHECKBOX_COLS = REVIEW_COLS.concat(['Authorized', 'OK to share quote', 'OK to show logo', 'Wants updates']);
+const CHECKBOX_COLS = REVIEW_COLS.concat(['Authorized', 'OK to share quote', 'OK to show logo']);
 const LOGO_FOLDER = 'BE sign-on logos';
 
 /* ---------- public endpoints ---------- */
@@ -55,18 +55,13 @@ function doPost(e) {
       set('Submitted', new Date());
       set('ID', id);
       set('Organization', safe_(org));
-      set('Type', safe_(clip(d.type, 60)));
       set('Contact name', safe_(name));
       set('Role', safe_(role));
       set('Email', safe_(email));
-      set('Website / social', safe_(clip(d.web, 200)));
       set('Authorized', true);
       set('Quote', safe_(quote));
-      set('Quote words', quote ? (quote.match(/[㐀-鿿]|[^\s㐀-鿿]+/g) || []).length : '');
       set('OK to share quote', d.okQuote === true && !!quote);
       set('OK to show logo', d.okLogo === true);
-      set('Took CDOT survey', d.survey === 'yes' ? 'Yes' : d.survey === 'not_yet' ? 'Not yet' : '');
-      set('Wants updates', d.updates === true);
       set('Language', clip(d.lang, 5));
       set('Collected by', safe_(clip(d.volunteer, 80)));
       set('Show name', false);
@@ -159,7 +154,6 @@ function addSignerByHand() {
   set('Authorized', true);
   set('OK to share quote', false);
   set('OK to show logo', false);
-  set('Wants updates', false);
   set('Collected by', 'Added by hand');
   set('Show name', true);
   set('Show quote', false);
@@ -174,11 +168,9 @@ function addSignerByHand() {
 
 function setupSheet() {
   const sh = sheet_();
-  // Sheets made before "Show name" existed: add that column in its place so data stays lined up.
-  const have = sh.getRange(1, 1, 1, sh.getLastColumn() || 1).getValues()[0];
-  if (have.indexOf('Show name') === -1 && have.indexOf('Show quote') !== -1) {
-    sh.insertColumnBefore(have.indexOf('Show quote') + 1);
-  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { matchColumns_(sh); } finally { lock.releaseLock(); }
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS])
     .setFontWeight('bold').setBackground('#f3ffeb').setFontColor('#274e13').setWrap(true);
   sh.setFrozenRows(1);
@@ -189,7 +181,7 @@ function setupSheet() {
     sh.getRange(2, COL[h], max, 1).setDataValidation(box);
   });
   // Review columns stand out in deep green headers.
-  REVIEW_COLS.concat(['Logo URL', 'Logo preview', 'Corridor', 'Notes']).forEach(h => {
+  REVIEW_COLS.concat(['Logo URL', 'Logo preview', 'Notes']).forEach(h => {
     sh.getRange(1, COL[h]).setBackground('#1b370d').setFontColor('#ffffff');
   });
   sh.getRange(2, COL['Submitted'], max, 1).setNumberFormat('mmm d, h:mm am/pm');
@@ -225,7 +217,7 @@ function getSelectedRow() {
   if (sh.getName() !== SHEET || r < 2) return { row: 0 };
   const v = sh.getRange(r, 1, 1, HEADERS.length).getValues()[0];
   return { row: r, org: String(v[COL['Organization'] - 1]), consent: v[COL['OK to show logo'] - 1] === true,
-           web: String(v[COL['Website / social'] - 1]), current: String(v[COL['Logo URL'] - 1]) };
+           current: String(v[COL['Logo URL'] - 1]) };
 }
 
 /** Called by the sidebar: saves the image to Drive and links it to the row. */
@@ -263,6 +255,48 @@ function logoFolder_() {
   const folder = DriveApp.createFolder(LOGO_FOLDER);
   props.setProperty('LOGO_FOLDER_ID', folder.getId());
   return folder;
+}
+
+/**
+ * Rearranges an existing sheet to match HEADERS, matching columns by name so no
+ * row loses its data. Columns the form no longer uses are removed; anything that
+ * was typed in them is kept in that row's Notes.
+ */
+function matchColumns_(sh) {
+  const lastCol = sh.getLastColumn();
+  if (!lastCol) return;
+  const have = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
+  if (have.length === HEADERS.length && have.every((h, i) => h === HEADERS[i])) return;
+  const at = {};
+  have.forEach((h, i) => { if (h && !(h in at)) at[h] = i; });
+  const dropped = have.map((h, i) => [h, i]).filter(([h]) => h && HEADERS.indexOf(h) === -1 && h !== 'Quote words');
+  const n = sh.getLastRow() - 1;
+  const old = n > 0 ? sh.getRange(2, 1, n, lastCol).getValues() : [];
+  const rows = old.map(r => {
+    const out = HEADERS.map(h => (h in at && h !== 'Logo preview') ? r[at[h]] : '');
+    const kept = dropped.filter(([, i]) => r[i] !== '' && r[i] !== false && r[i] !== null)
+      .map(([h, i]) => h + ': ' + r[i]);
+    if (kept.length) {
+      const k = HEADERS.indexOf('Notes');
+      out[k] = [out[k], ...kept].filter(String).join('\n');
+    }
+    return out;
+  });
+  sh.clear();
+  sh.clearConditionalFormatRules();
+  sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).clearDataValidations();
+  sh.showColumns(1, sh.getMaxColumns());
+  sh.setFrozenColumns(0);
+  if (sh.getMaxColumns() > HEADERS.length) {
+    sh.deleteColumns(HEADERS.length + 1, sh.getMaxColumns() - HEADERS.length);
+  }
+  sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+  if (rows.length) {
+    sh.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+    const T = col_(COL['Logo URL']);
+    sh.getRange(2, COL['Logo preview'], rows.length, 1)
+      .setFormulas(rows.map((_, i) => ['=IF(' + T + (i + 2) + '="","",IMAGE(' + T + (i + 2) + '))']));
+  }
 }
 
 /** Appends a signer row with its logo preview formula and checkboxes. */

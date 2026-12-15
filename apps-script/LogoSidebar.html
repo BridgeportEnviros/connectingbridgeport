@@ -37,7 +37,6 @@
       $('who').innerHTML = '';
       if (!row) { $('who').textContent = 'Select a signer\'s row in the Submissions sheet, then click Reload.'; return; }
       const o = document.createElement('div'); o.className = 'org'; o.textContent = 'Row ' + row + ': ' + info.org; $('who').appendChild(o);
-      if (info.web) { const w = document.createElement('div'); w.className = 'muted'; w.textContent = info.web; $('who').appendChild(w); }
       $('consentWarn').hidden = info.consent;
       $('turnOn').checked = info.consent; $('turnOn').disabled = !info.consent;
       ready();

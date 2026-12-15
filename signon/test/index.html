@@ -331,7 +331,7 @@ $("form").addEventListener("submit", async e => {
     id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)),
     org: val("org"), name: val("name"), role: val("role"), email: val("email"),
     quote: val("quote"), okQuote: $("okQuote").checked, okLogo: $("okLogo").checked,
-    updates: false, authorized: true, lang,
+    authorized: true, lang,
     volunteer: inPerson ? val("volunteer") : "", hp: $("hp").value, elapsed: Date.now() - startedAt
   };
   if (inPerson) store.set("be-signon-volunteer", data.volunteer);
