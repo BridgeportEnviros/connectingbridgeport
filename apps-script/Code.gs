@@ -227,9 +227,9 @@ function saveLogo(row, dataUrl, fileName, turnOn) {
   const sh = sheet_();
   const org = String(sh.getRange(row, COL['Organization']).getValue());
   const blob = Utilities.newBlob(Utilities.base64Decode(m[3]), m[1], (org || 'logo') + ' – ' + (fileName || 'logo'));
-  const file = logoFolder_().createFile(blob);
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  const url = 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w400';
+  const file = Drive.Files.create({ name: blob.getName(), parents: [logoFolder_()] }, blob);
+  Drive.Permissions.create({ role: 'reader', type: 'anyone' }, file.id);   // view-only, anyone with the link
+  const url = 'https://drive.google.com/thumbnail?id=' + file.id + '&sz=w400';
   sh.getRange(row, COL['Logo URL']).setValue(url);
   if (turnOn) sh.getRange(row, COL['Show logo']).setValue(true);
   CacheService.getScriptCache().remove('summary');
@@ -239,22 +239,22 @@ function saveLogo(row, dataUrl, fileName, turnOn) {
 /* ---------- helpers ---------- */
 
 /**
- * The Drive folder that holds signer logos. The script makes it once and remembers it by ID,
+ * ID of the Drive folder that holds signer logos. The script makes it once and remembers it,
  * so you can move or rename it anywhere in Drive afterwards and uploads still land there.
- * (With the limited Drive permission, the script can only use a folder it made itself.)
+ * Uses the Drive API service (enabled in appsscript.json), which works with the limited
+ * "only files this app made" permission; the plain DriveApp service needs access to all of Drive.
  */
 function logoFolder_() {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('LOGO_FOLDER_ID');
   if (id) {
     try {
-      const f = DriveApp.getFolderById(id);
-      if (!f.isTrashed()) return f;
+      if (!Drive.Files.get(id, { fields: 'id,trashed' }).trashed) return id;
     } catch (e) { /* deleted or out of reach: make a new one below */ }
   }
-  const folder = DriveApp.createFolder(LOGO_FOLDER);
-  props.setProperty('LOGO_FOLDER_ID', folder.getId());
-  return folder;
+  const folder = Drive.Files.create({ name: LOGO_FOLDER, mimeType: 'application/vnd.google-apps.folder' });
+  props.setProperty('LOGO_FOLDER_ID', folder.id);
+  return folder.id;
 }
 
 /**
