@@ -14,7 +14,7 @@ window.SIGNON_STRINGS = {
   en: {
     approved: true,
     lang_name: "English",
-    neighbor_body: "This letter is for businesses and organizations. As a resident, the most helpful thing you can do is take CDOT's survey. It's open through Dec 31.",
+    neighbor_body: "This letter is for businesses and organizations. As a resident, the most helpful thing you can do is take CDOT's survey. It's open through Jan 15.",
     lede_a: "The Chicago Department of Transportation (CDOT) has proposed ",
     lede_link: "Connecting Bridgeport",
     lede_b: ", a network of street safety upgrades for our neighborhood. Sign on as a business or organization to tell CDOT and 11th Ward Alderperson Nicole Lee you support it.",
@@ -79,10 +79,10 @@ window.SIGNON_STRINGS = {
     thanks_head: "Thank you, {org}!",
     thanks_body: "Your name is on the letter. Here's how to make it count even more:",
     survey_head: "Take CDOT's survey",
-    survey_body: "CDOT reads every response. The survey is open through Dec 31.",
+    survey_body: "CDOT reads every response. The survey is open through Jan 15.",
     survey_btn: "Take the survey",
     survey_done_head: "Thanks for taking the survey",
-    survey_done_body: "Ask your staff and customers to take it too; it's open through Dec 31.",
+    survey_done_body: "Ask your staff and customers to take it too; it's open through Jan 15.",
     meet_head: "Come to CDOT's open house",
     meet_head_today: "Tonight: CDOT's open house",
     meet_when: "Thu, Dec 10 · 6:00–7:30 pm",
@@ -110,7 +110,7 @@ window.SIGNON_STRINGS = {
   es: {
     approved: false,
     lang_name: "Español",
-    neighbor_body: "Esta carta es para negocios y organizaciones. Como residente, lo más útil que puede hacer es responder la encuesta de CDOT. Está abierta hasta el 31 de diciembre.",
+    neighbor_body: "Esta carta es para negocios y organizaciones. Como residente, lo más útil que puede hacer es responder la encuesta de CDOT. Está abierta hasta el 15 de enero.",
     lede_a: "El Departamento de Transporte de Chicago (CDOT) propone ",
     lede_link: "Connecting Bridgeport",
     lede_b: ", una red de mejoras de seguridad vial para nuestro barrio. Firme como negocio u organización para decirle a CDOT y a la concejal del Distrito 11, Nicole Lee, que la apoya.",
@@ -175,10 +175,10 @@ window.SIGNON_STRINGS = {
     thanks_head: "¡Gracias, {org}!",
     thanks_body: "Su nombre está en la carta. Así puede tener aún más impacto:",
     survey_head: "Responda la encuesta de CDOT",
-    survey_body: "CDOT lee cada respuesta. La encuesta está abierta hasta el 31 de diciembre.",
+    survey_body: "CDOT lee cada respuesta. La encuesta está abierta hasta el 15 de enero.",
     survey_btn: "Responder la encuesta",
     survey_done_head: "Gracias por responder la encuesta",
-    survey_done_body: "Pida a sus empleados y clientes que también la respondan; está abierta hasta el 31 de diciembre.",
+    survey_done_body: "Pida a sus empleados y clientes que también la respondan; está abierta hasta el 15 de enero.",
     meet_head: "Venga a la reunión abierta de CDOT",
     meet_head_today: "Hoy: reunión abierta de CDOT",
     meet_when: "Jue., 10 de dic. · 6:00–7:30 p. m.",
@@ -206,7 +206,7 @@ window.SIGNON_STRINGS = {
   zh: {
     approved: false,
     lang_name: "中文",
-    neighbor_body: "這封聯署信供商家和團體簽署。作為居民，您最能幫上忙的是填寫 CDOT 的問卷，問卷開放至 12 月 31 日。",
+    neighbor_body: "這封聯署信供商家和團體簽署。作為居民，您最能幫上忙的是填寫 CDOT 的問卷，問卷開放至 1 月 15 日。",
     lede_a: "芝加哥交通局（CDOT）擬在 Bridgeport 社區推行一系列交通安全改善措施（",
     lede_link: "Connecting Bridgeport",
     lede_b: "）。歡迎商家和團體聯署，向 CDOT 和第 11 選區市議員 Nicole Lee 表達支持。",
@@ -271,10 +271,10 @@ window.SIGNON_STRINGS = {
     thanks_head: "謝謝您，{org}！",
     thanks_body: "您的名稱已加入聯署信。您還可以這樣幫忙：",
     survey_head: "填寫簡短問卷", /* CDOT official */
-    survey_body: "CDOT 會閱讀每一份回應。問卷開放至 12 月 31 日。",
+    survey_body: "CDOT 會閱讀每一份回應。問卷開放至 1 月 15 日。",
     survey_btn: "填寫問卷",
     survey_done_head: "謝謝您填寫問卷",
-    survey_done_body: "請邀請您的員工和顧客也填寫；問卷開放至 12 月 31 日。",
+    survey_done_body: "請邀請您的員工和顧客也填寫；問卷開放至 1 月 15 日。",
     meet_head: "誠邀您參加！", /* CDOT official */
     meet_head_today: "今晚：社區會議", /* "社區會議" CDOT official */
     meet_when: "2026年12月10日（星期四）下午6時至7時30分", /* CDOT official */

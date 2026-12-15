@@ -63,7 +63,7 @@ The Chinese text is Traditional, to match CDOT's flyers. Lines marked `/* CDOT o
 
 ## Dates the page handles on its own (Chicago time)
 - Through 7:30 pm Dec 10: the thank-you screen shows the open house card (Google Calendar, Apple/Outlook .ics, RSVP). On Dec 10 it says "Tonight."
-- Through Dec 31: the survey card.
+- Through Jan 15, 2027: the survey card.
 - To test, add `?preview=1&now=202612101700` (YYYYMMDDhhmm).
 
 ## Things to check before launch
