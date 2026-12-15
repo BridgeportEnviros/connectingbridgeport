@@ -209,7 +209,8 @@ function setupSheet() {
       .setBackground('#fff1e3').setRanges([rng]).build()
   ];
   sh.setConditionalFormatRules(rules);
-  SpreadsheetApp.getActive().toast('Sheet is set up. Orange rows still need a look: tick Show name, and Show quote or Show logo where they agreed.');
+  logoFolder_();
+  SpreadsheetApp.getActive().toast('Sheet is set up. Logos save to the "' + LOGO_FOLDER + '" folder in your Drive; move it wherever you like. Orange rows still need a look.');
 }
 
 function showLogoSidebar() {
@@ -234,9 +235,7 @@ function saveLogo(row, dataUrl, fileName, turnOn) {
   const sh = sheet_();
   const org = String(sh.getRange(row, COL['Organization']).getValue());
   const blob = Utilities.newBlob(Utilities.base64Decode(m[3]), m[1], (org || 'logo') + ' – ' + (fileName || 'logo'));
-  const folders = DriveApp.getFoldersByName(LOGO_FOLDER);
-  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(LOGO_FOLDER);
-  const file = folder.createFile(blob);
+  const file = logoFolder_().createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   const url = 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w400';
   sh.getRange(row, COL['Logo URL']).setValue(url);
@@ -246,6 +245,25 @@ function saveLogo(row, dataUrl, fileName, turnOn) {
 }
 
 /* ---------- helpers ---------- */
+
+/**
+ * The Drive folder that holds signer logos. The script makes it once and remembers it by ID,
+ * so you can move or rename it anywhere in Drive afterwards and uploads still land there.
+ * (With the limited Drive permission, the script can only use a folder it made itself.)
+ */
+function logoFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('LOGO_FOLDER_ID');
+  if (id) {
+    try {
+      const f = DriveApp.getFolderById(id);
+      if (!f.isTrashed()) return f;
+    } catch (e) { /* deleted or out of reach: make a new one below */ }
+  }
+  const folder = DriveApp.createFolder(LOGO_FOLDER);
+  props.setProperty('LOGO_FOLDER_ID', folder.getId());
+  return folder;
+}
 
 /** Appends a signer row with its logo preview formula and checkboxes. */
 function appendSigner_(sh, row) {
