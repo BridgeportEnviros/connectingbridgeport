@@ -6,7 +6,7 @@ A public sign-on page for Bridgeport businesses and organizations backing CDOT's
 signon/test/         the page (test copy, sample data until SCRIPT_URL is set)
   strings.js        all page text: English, plus Spanish and Chinese drafts
   assets/           BE square logo, meadow strip
-apps-script/        Code.gs + LogoSidebar.html, pasted into the Google Sheet
+apps-script/        Code.gs + LogoSidebar.html + appsscript.json, pasted into the Google Sheet
 ```
 
 ## Setup (about 20 minutes)
@@ -14,7 +14,8 @@ apps-script/        Code.gs + LogoSidebar.html, pasted into the Google Sheet
 ### 1. The Google Sheet
 1. Create a Google Sheet named **BE sign-on letter**, owned by the BE account that should keep the data. Share it only with BE leaders.
 2. **Extensions → Apps Script.** Replace `Code.gs` with `apps-script/Code.gs`. Add an HTML file named `LogoSidebar` and paste `apps-script/LogoSidebar.html` into it. Save.
-3. Back in the Sheet, reload the page. In the new **Sign-on letter** menu, choose **Set up / repair sheet** and approve the permissions. Run it again after pasting a newer `Code.gs`: it adds any new columns, such as **Show name**, without moving your data.
+   Then limit the script's access: in **Project Settings**, tick **Show "appsscript.json" manifest file in editor**, open `appsscript.json` in the file list, replace everything in it with `apps-script/appsscript.json`, and save. This stops Google asking for access to your whole Drive: the script can then only edit this Sheet, see and change the files it creates itself (the signer logo folder), show its menu, and send the new-signer email.
+3. Back in the Sheet, reload the page. In the new **Sign-on letter** menu, choose **Set up / repair sheet** and approve the permissions. If you approved full Drive access before adding `appsscript.json`, you can remove it at myaccount.google.com → Security → Your connections to third-party apps, then run Set up again. Run it again after pasting a newer `Code.gs`: it adds any new columns, such as **Show name**, without moving your data.
 4. Optional: to get an email for each new signer, go to **Project Settings → Script properties** and add `NOTIFY_EMAIL` = `you@example.com, lead@example.com`.
 
 ### 2. Publish the backend
