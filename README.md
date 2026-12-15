@@ -3,7 +3,8 @@
 A public sign-on page for Bridgeport businesses and organizations backing CDOT's Connecting Bridgeport proposal, with a Google Sheet behind it where BE leaders review signers.
 
 ```
-signon/test/         the page (test copy, sample data until SCRIPT_URL is set)
+signon/             the page, live at https://bridgeportenviros.github.io/connectingbridgeport/signon/
+  test/             forwards the old test address to signon/
   strings.js        all page text: English, plus Spanish and Chinese drafts
   assets/           BE square logo, meadow strip
 apps-script/        Code.gs + LogoSidebar.html + appsscript.json, pasted into the Google Sheet
@@ -53,7 +54,7 @@ Open `…/index.html?inperson=1`. This adds a **Collected by** field, which the 
 
 ## Languages
 
-`strings.js` holds every line of text. Spanish and Chinese are **drafts**. On the test page, `SHOW_DRAFT_LANGS = true` lists them in the language menu with a "draft translation" note. On the live page, set it to `false` so only approved languages appear:
+`strings.js` holds every line of text. Spanish and Chinese are **drafts**. The live page has `SHOW_DRAFT_LANGS = false`, so only approved languages appear in the language menu (set it to `true` to list drafts with a "draft translation" note). To get a translation approved:
 
 1. Send a reviewer `…/index.html?lang=es&preview=1` (or `lang=zh`).
 2. They mark changes, and you edit `strings.js`.
