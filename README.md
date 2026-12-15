@@ -2,6 +2,8 @@
 
 A public sign-on page for Bridgeport businesses and organizations backing CDOT's Connecting Bridgeport proposal, with a Google Sheet behind it where BE leaders review signers.
 
+Live page: https://bridgeportenviros.github.io/connectingbridgeport/signon/
+
 ```
 signon/             the page, live at https://bridgeportenviros.github.io/connectingbridgeport/signon/
   test/             forwards the old test address to signon/
