@@ -45,8 +45,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .kiosk-bar{background:var(--forest);color:#fff;text-align:center;font-weight:700;font-size:14px;padding:8px 16px}
 .col{max-width:912px;margin:0 auto;padding:0 16px}
 .card{background:var(--card);border-radius:var(--r-card);padding:var(--pad-card)}
-/* The top strip is 34.08vw tall (2336x796). Pull the column up over it so a band of flowers shows above the card and the rest sits behind it. */
-.col.over-meadow{position:relative;z-index:1;width:100%;margin-top:calc(clamp(56px,15vw,170px) - 100vw * 796 / 2336)}
+/* Meadow strips are off for now; the card sits on the plain meadow ground. */
+.col.over-meadow{position:relative;z-index:1;width:100%;margin-top:clamp(24px,5vw,56px)}
+.foot-wrap{margin-top:auto}
 .hero{position:relative}
 .hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-bottom:32px}
 .brand{display:block;width:400px;max-width:100%;line-height:0}
@@ -67,7 +68,6 @@ h1{margin:0 0 14px;font:800 clamp(32px,5.4vw,50px)/1.08 var(--display);color:var
 </style>
 <div class="kiosk-bar" id="kioskBar" hidden data-t="kiosk_banner"></div>
 
-<img class="meadow meadow-top" src="assets/be-meadow-top.svg" alt="" aria-hidden="true" width="2336" height="796" decoding="async">
 <main class="col over-meadow">
   <section class="card hero">
     <div class="hero-top">
@@ -214,7 +214,6 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 .foot-wrap{background:var(--meadow)}
 </style>
 <div class="foot-wrap foot-text"><p data-t="foot_2"></p></div>
-<img class="meadow meadow-bottom" src="assets/be-meadow-bottom.svg" alt="" aria-hidden="true" width="2336" height="559" loading="lazy" decoding="async">
 
 <script src="strings.js"></script>
 <script>
